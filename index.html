@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KEMET — Ancient Egypt & The Great Pyramid</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --gold:#C9A84C;
+  --gold-light:#F0D080;
+  --gold-dark:#8B6914;
+  --sand:#E8D5A3;
+  --sand-dark:#C4A96B;
+  --deep-blue:#0A1628;
+  --mid-blue:#1A3A5C;
+  --sky-day:#87CEEB;
+  --sky-dawn:#FF6B35;
+  --text-light:#F5EDD0;
+  --text-muted:#B8A07A;
+  --night-sky:#060D1A;
+  --torch:#FF8C00;
+  --transition:0.8s ease;
+}
+
+html{scroll-behavior:smooth;overflow-x:hidden;}
+body{
+  font-family:'EB Garamond',serif;
+  background:#0A0A0A;
+  color:var(--text-light);
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* ─── CUSTOM CURSOR ─── */
+#cursor{position:fixed;width:12px;height:12px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform 0.1s,width 0.3s,height 0.3s;mix-blend-mode:difference;}
+#cursor-ring{position:fixed;width:40px;height:40px;border:1px solid rgba(201,168,76,0.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform 0.15s ease,width 0.3s,height 0.3s;}
+body:hover #cursor{width:12px;height:12px;}
+
+/* ─── NAV ─── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  padding:1.5rem 3rem;
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(to bottom,rgba(6,13,26,0.95),transparent);
+  transition:all 0.5s;
+}
+nav.scrolled{background:rgba(6,13,26,0.98);padding:1rem 3rem;border-bottom:1px solid rgba(201,168,76,0.2);}
+.nav-logo{font-family:'Cinzel Decorative',serif;font-size:1.3rem;color:var(--gold);letter-spacing:0.3em;text-decoration:none;}
+.nav-logo span{color:var(--gold-light);}
+.nav-links{display:flex;gap:2rem;list-style:none;}
+.nav-links a{
+  color:rgba(245,237,208,0.7);text-decoration:none;
+  font-family:'Cinzel',serif;font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;
+  transition:color 0.3s;position:relative;
+}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--gold);transition:width 0.3s;}
+.nav-links a:hover{color:var(--gold);}
+.nav-links a:hover::after{width:100%;}
+.nav-toggle{display:flex;flex-direction:column;gap:5px;cursor:pointer;padding:5px;}
+.nav-toggle span{width:24px;height:1px;background:var(--gold);transition:all 0.3s;}
+
+/* ─── DAY/NIGHT TOGGLE ─── */
+#daynight{
+  position:fixed;top:5rem;right:3rem;z-index:1001;
+  background:rgba(10,22,40,0.8);border:1px solid rgba(201,168,76,0.4);
+  border-radius:30px;padding:6px 12px;
+  display:flex;align-items:center;gap:8px;cursor:pointer;
+  font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.1em;
+  color:var(--gold);transition:all 0.3s;
+}
+#daynight:hover{border-color:var(--gold);background:rgba(201,168,76,0.1);}
+.toggle-track{width:36px;height:18px;background:rgba(201,168,76,0.2);border-radius:9px;position:relative;transition:background 0.5s;}
+.toggle-thumb{width:14px;height:14px;background:var(--gold);border-radius:50%;position:absolute;top:2px;left:2px;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);}
+body.day-mode .toggle-thumb{transform:translateX(18px);}
+body.day-mode .toggle-track{background:rgba(255,200,50,0.4);}
+
+/* ─── PAGES ─── */
+.page{min-height:100vh;position:relative;display:none;}
+.page.active{display:block;}
+#home-page{display:block;}
+
+/* ─── SECTION: HOME / HERO ─── */
+#hero{
+  position:relative;height:100vh;overflow:hidden;
+  background:#060D1A;
+}
+
+/* ─── VIDEO BACKGROUND ─── */
+.hero-video{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;z-index:0;
+  transition:opacity 0.8s ease;
+}
+#video-night{opacity:1;}
+#video-day{opacity:0;position:absolute;inset:0;}
+
+body.day-mode #video-night{opacity:0;}
+body.day-mode #video-day{opacity:1;}
+
+/* Dark overlay for readability */
+#video-overlay{
+  position:absolute;inset:0;z-index:1;
+  background:linear-gradient(
+    to bottom,
+    rgba(0,0,0,0.45) 0%,
+    rgba(0,0,0,0.25) 40%,
+    rgba(0,0,0,0.35) 70%,
+    rgba(0,0,0,0.60) 100%
+  );
+  pointer-events:none;
+}
+
+/* Sand particles */
+#particles-canvas{position:absolute;inset:0;z-index:2;pointer-events:none;}
+
+/* Hero text */
+#hero-content{
+  position:absolute;z-index:10;
+  top:50%;left:50%;transform:translate(-50%,-55%);
+  text-align:center;width:90%;max-width:900px;
+}
+.hero-eyebrow{
+  font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.5em;
+  color:var(--gold);text-transform:uppercase;
+  animation:fadeUp 1.5s ease 0.3s both;
+}
+.hero-title{
+  font-family:'Cinzel Decorative',serif;
+  font-size:clamp(3rem,8vw,7rem);
+  color:var(--gold-light);
+  line-height:0.9;
+  text-shadow:0 0 80px rgba(201,168,76,0.4),0 4px 30px rgba(0,0,0,0.8);
+  animation:fadeUp 1.5s ease 0.6s both;
+  margin:1rem 0;
+}
+.hero-sub{
+  font-family:'EB Garamond',serif;font-style:italic;
+  font-size:clamp(1rem,2.5vw,1.4rem);
+  color:rgba(245,237,208,0.7);letter-spacing:0.1em;
+  animation:fadeUp 1.5s ease 0.9s both;
+}
+.hero-divider{
+  width:120px;height:1px;background:linear-gradient(to right,transparent,var(--gold),transparent);
+  margin:1.5rem auto;animation:fadeUp 1.5s ease 1.1s both;
+}
+.hero-cta{
+  display:inline-flex;align-items:center;gap:12px;margin-top:1rem;
+  font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.3em;text-transform:uppercase;
+  color:var(--gold);border:1px solid rgba(201,168,76,0.4);
+  padding:12px 28px;text-decoration:none;
+  transition:all 0.4s;cursor:pointer;background:rgba(0,0,0,0.3);
+  animation:fadeUp 1.5s ease 1.3s both;
+}
+.hero-cta:hover{background:rgba(201,168,76,0.15);border-color:var(--gold);transform:translateY(-2px);}
+.hero-cta svg{animation:bounce 2s infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(4px);}}
+
+/* Scroll indicator */
+#scroll-hint{
+  position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);
+  z-index:10;text-align:center;animation:fadeUp 2s ease 2s both;
+}
+#scroll-hint p{font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.3em;color:var(--gold);opacity:0.6;}
+.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--gold),transparent);margin:8px auto 0;animation:scrollPulse 2s infinite;}
+@keyframes scrollPulse{0%,100%{opacity:0.3;transform:scaleY(0.8);}50%{opacity:1;transform:scaleY(1);}}
+
+/* Drag instruction */
+#drag-hint{
+  position:absolute;top:50%;right:2rem;z-index:10;
+  transform:translateY(-50%);opacity:0.5;
+  writing-mode:vertical-rl;text-orientation:mixed;
+  font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.3em;
+  color:var(--gold);animation:fadeUp 2s ease 2.5s both;
+}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+
+/* ─── SECTION: EXPLORE (below hero) ─── */
+.section-block{
+  min-height:100vh;position:relative;
+  padding:8rem 5% 6rem;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.section-eyebrow{
+  font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.5em;
+  color:var(--gold);text-transform:uppercase;margin-bottom:1.5rem;
+  opacity:0;transform:translateY(20px);transition:all 0.8s;
+}
+.section-title{
+  font-family:'Cinzel Decorative',serif;
+  font-size:clamp(2rem,5vw,4rem);color:var(--gold-light);
+  line-height:1.1;margin-bottom:1.5rem;
+  opacity:0;transform:translateY(25px);transition:all 0.8s 0.2s;
+}
+.section-body{
+  font-family:'EB Garamond',serif;font-size:1.2rem;line-height:1.8;
+  color:rgba(245,237,208,0.75);max-width:60ch;
+  opacity:0;transform:translateY(20px);transition:all 0.8s 0.4s;
+}
+.in-view .section-eyebrow,.in-view .section-title,.in-view .section-body{
+  opacity:1;transform:translateY(0);
+}
+
+/* ─── HISTORY PAGE ─── */
+.timeline{position:relative;padding:2rem 0;}
+.timeline::before{
+  content:'';position:absolute;left:50%;top:0;bottom:0;
+  width:1px;background:linear-gradient(to bottom,transparent,var(--gold),transparent);
+  transform:translateX(-50%);
+}
+.timeline-item{
+  display:flex;gap:3rem;align-items:flex-start;margin-bottom:4rem;
+  opacity:0;transform:translateY(30px);transition:all 0.8s;
+}
+.timeline-item.in-view{opacity:1;transform:translateY(0);}
+.timeline-item:nth-child(odd){flex-direction:row;}
+.timeline-item:nth-child(even){flex-direction:row-reverse;}
+.timeline-content{
+  flex:1;background:rgba(201,168,76,0.05);
+  border:1px solid rgba(201,168,76,0.2);padding:2rem;
+}
+.timeline-date{
+  font-family:'Cinzel',serif;font-size:1rem;color:var(--gold);
+  letter-spacing:0.2em;margin-bottom:0.5rem;
+}
+.timeline-content h3{font-family:'Cinzel Decorative',serif;font-size:1.3rem;margin-bottom:0.8rem;}
+.timeline-dot{
+  width:12px;height:12px;background:var(--gold);border-radius:50%;
+  flex-shrink:0;margin-top:2rem;box-shadow:0 0 20px rgba(201,168,76,0.5);
+}
+.timeline-spacer{flex:1;}
+
+/* ─── PHARAOHS PAGE ─── */
+.pharaoh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem;margin-top:3rem;}
+.pharaoh-card{
+  position:relative;overflow:hidden;
+  background:rgba(10,22,40,0.6);border:1px solid rgba(201,168,76,0.2);
+  cursor:pointer;transition:all 0.5s;
+  opacity:0;transform:translateY(30px);
+}
+.pharaoh-card.in-view{opacity:1;transform:translateY(0);}
+.pharaoh-card:hover{transform:translateY(-8px) scale(1.01);border-color:var(--gold);box-shadow:0 20px 60px rgba(0,0,0,0.6),0 0 40px rgba(201,168,76,0.1);}
+.pharaoh-img{
+  width:100%;height:280px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:6rem;
+  position:relative;overflow:hidden;
+}
+.pharaoh-card-body{padding:1.5rem 2rem 2rem;}
+.pharaoh-card-body h3{font-family:'Cinzel Decorative',serif;font-size:1.4rem;color:var(--gold-light);margin-bottom:0.5rem;}
+.pharaoh-card-body .reign{font-family:'Cinzel',serif;font-size:0.7rem;letter-spacing:0.2em;color:var(--gold);margin-bottom:1rem;}
+.pharaoh-card-body p{font-size:1rem;line-height:1.7;color:rgba(245,237,208,0.7);}
+.pharaoh-detail{
+  position:fixed;inset:0;z-index:2000;
+  background:rgba(6,13,26,0.97);
+  display:none;align-items:center;justify-content:center;
+  backdrop-filter:blur(10px);
+  overflow-y:auto;padding:2rem;
+}
+.pharaoh-detail.open{display:flex;}
+.pharaoh-detail-inner{max-width:800px;width:100%;text-align:center;padding:3rem;}
+.pharaoh-detail-close{
+  position:absolute;top:2rem;right:2rem;
+  font-family:'Cinzel',serif;font-size:0.7rem;letter-spacing:0.3em;
+  color:var(--gold);cursor:pointer;border:1px solid rgba(201,168,76,0.3);
+  padding:8px 16px;transition:all 0.3s;
+}
+.pharaoh-detail-close:hover{background:rgba(201,168,76,0.1);}
+
+/* ─── PYRAMID SECRETS ─── */
+.secrets-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-top:3rem;}
+.secret-card{
+  padding:2rem;background:rgba(201,168,76,0.04);
+  border:1px solid rgba(201,168,76,0.15);
+  transition:all 0.4s;
+  opacity:0;transform:translateY(20px);
+}
+.secret-card.in-view{opacity:1;transform:translateY(0);}
+.secret-card:hover{background:rgba(201,168,76,0.08);border-color:rgba(201,168,76,0.4);}
+.secret-icon{font-size:2.5rem;margin-bottom:1rem;}
+.secret-card h3{font-family:'Cinzel',serif;font-size:1rem;letter-spacing:0.1em;color:var(--gold);margin-bottom:0.8rem;}
+.secret-card p{font-size:1rem;line-height:1.7;color:rgba(245,237,208,0.7);}
+
+/* ─── HIEROGLYPHICS ─── */
+.hiero-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:1rem;margin-top:3rem;}
+.hiero-symbol{
+  aspect-ratio:1;background:rgba(201,168,76,0.06);
+  border:1px solid rgba(201,168,76,0.15);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:0.5rem;cursor:pointer;transition:all 0.3s;
+  opacity:0;transform:scale(0.9);
+}
+.hiero-symbol.in-view{opacity:1;transform:scale(1);}
+.hiero-symbol:hover{background:rgba(201,168,76,0.15);border-color:var(--gold);transform:scale(1.05);}
+.hiero-symbol .sym{font-size:2rem;}
+.hiero-symbol .label{font-family:'Cinzel',serif;font-size:0.55rem;letter-spacing:0.15em;color:var(--gold);text-align:center;}
+.hiero-tooltip{
+  position:fixed;z-index:500;
+  background:rgba(10,22,40,0.95);border:1px solid rgba(201,168,76,0.4);
+  padding:1rem 1.5rem;max-width:250px;pointer-events:none;
+  opacity:0;transition:opacity 0.3s;
+}
+.hiero-tooltip.visible{opacity:1;}
+.hiero-tooltip h4{font-family:'Cinzel',serif;font-size:0.8rem;color:var(--gold);margin-bottom:0.3rem;}
+.hiero-tooltip p{font-size:0.9rem;color:var(--text-light);}
+
+/* ─── DAILY LIFE ─── */
+.life-sections{display:grid;grid-template-columns:1fr 1fr;gap:4rem;margin-top:3rem;}
+.life-card{border-left:2px solid rgba(201,168,76,0.3);padding-left:2rem;
+  opacity:0;transform:translateX(-20px);transition:all 0.8s;}
+.life-card.in-view{opacity:1;transform:translateX(0);}
+.life-card h3{font-family:'Cinzel',serif;font-size:1rem;letter-spacing:0.2em;color:var(--gold);margin-bottom:1rem;}
+.life-card p{font-size:1.05rem;line-height:1.8;color:rgba(245,237,208,0.7);}
+
+/* ─── EXPLORATION ─── */
+.explore-step{
+  display:grid;grid-template-columns:60px 1fr;gap:2rem;
+  padding:3rem 0;border-bottom:1px solid rgba(201,168,76,0.1);
+  opacity:0;transform:translateY(20px);transition:all 0.8s;
+}
+.explore-step.in-view{opacity:1;transform:translateY(0);}
+.step-num{
+  font-family:'Cinzel Decorative',serif;font-size:2.5rem;
+  color:rgba(201,168,76,0.2);line-height:1;
+}
+.step-content h3{font-family:'Cinzel',serif;font-size:1.1rem;letter-spacing:0.15em;color:var(--gold);margin-bottom:1rem;}
+.step-content p{font-size:1.05rem;line-height:1.8;color:rgba(245,237,208,0.7);}
+
+/* ─── GALLERY ─── */
+.gallery-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  grid-auto-rows:200px;gap:0.5rem;margin-top:3rem;
+}
+.gallery-item{
+  position:relative;overflow:hidden;background:rgba(10,22,40,0.8);
+  cursor:pointer;
+  opacity:0;transition:opacity 0.8s,transform 0.5s;transform:scale(0.97);
+}
+.gallery-item.in-view{opacity:1;transform:scale(1);}
+.gallery-item:hover .gallery-overlay{opacity:1;}
+.gallery-item:nth-child(1){grid-column:span 2;grid-row:span 2;}
+.gallery-item:nth-child(4){grid-column:span 2;}
+.gallery-item:nth-child(7){grid-column:span 3;grid-row:span 1;}
+.gallery-item-inner{
+  width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  font-size:3rem;color:rgba(201,168,76,0.15);font-family:'Cinzel',serif;
+  letter-spacing:0.1em;font-size:0.7rem;color:rgba(201,168,76,0.4);
+  flex-direction:column;gap:1rem;
+  background:linear-gradient(135deg,rgba(10,22,40,0.9),rgba(6,13,26,0.95));
+}
+.gallery-icon{font-size:3rem;opacity:0.4;}
+.gallery-overlay{
+  position:absolute;inset:0;background:rgba(201,168,76,0.1);
+  display:flex;align-items:flex-end;padding:1.5rem;
+  opacity:0;transition:opacity 0.3s;
+}
+.gallery-overlay p{font-family:'Cinzel',serif;font-size:0.7rem;letter-spacing:0.2em;color:var(--gold);}
+
+/* ─── FUN FACTS ─── */
+.facts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;margin-top:3rem;}
+.fact-card{
+  padding:2rem;border:1px solid rgba(201,168,76,0.15);
+  background:rgba(201,168,76,0.03);
+  position:relative;overflow:hidden;
+  opacity:0;transform:translateY(20px);transition:all 0.8s;
+}
+.fact-card.in-view{opacity:1;transform:translateY(0);}
+.fact-card::before{
+  content:'"';position:absolute;top:-1rem;left:1rem;
+  font-family:'Cinzel Decorative',serif;font-size:8rem;
+  color:rgba(201,168,76,0.05);line-height:1;
+}
+.fact-num{font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.3em;color:var(--gold);margin-bottom:1rem;}
+.fact-card h3{font-family:'Cinzel',serif;font-size:0.9rem;letter-spacing:0.1em;color:var(--gold-light);margin-bottom:0.8rem;}
+.fact-card p{font-size:1rem;line-height:1.7;color:rgba(245,237,208,0.7);}
+
+/* ─── PAGE TRANSITIONS ─── */
+.page-transition{
+  position:fixed;inset:0;z-index:1500;
+  background:#060D1A;
+  transform:scaleY(0);transform-origin:bottom;
+  pointer-events:none;
+}
+.page-transition.enter{animation:transIn 0.5s ease forwards;}
+.page-transition.exit{animation:transOut 0.5s ease 0.3s forwards;}
+@keyframes transIn{to{transform:scaleY(1);transform-origin:bottom;}}
+@keyframes transOut{from{transform:scaleY(1);transform-origin:top;}to{transform:scaleY(0);transform-origin:top;}}
+
+/* ─── COMMON ─── */
+.section-sep{
+  width:80px;height:2px;
+  background:linear-gradient(to right,transparent,var(--gold),transparent);
+  margin:2rem 0;
+}
+.page-header{
+  padding:12rem 5% 4rem;
+  text-align:center;
+  background:linear-gradient(to bottom,rgba(6,13,26,0.9),transparent);
+  position:relative;
+}
+.page-header::after{
+  content:'';position:absolute;bottom:0;left:10%;right:10%;
+  height:1px;background:linear-gradient(to right,transparent,var(--gold),transparent);
+}
+.page-bg{
+  position:fixed;inset:0;z-index:-1;
+  background:linear-gradient(135deg,#060D1A 0%,#0A1628 100%);
+  pointer-events:none;
+}
+.gold-accent{color:var(--gold);}
+
+/* ─── DAY MODE ─── */
+body.day-mode{
+  --text-light:#1A0A00;
+  --text-muted:#4A3010;
+}
+body.day-mode .page-bg{background:linear-gradient(135deg,#E8C87A 0%,#D4A843 50%,#C4902B 100%)!important;}
+body.day-mode nav{background:linear-gradient(to bottom,rgba(212,168,67,0.95),transparent);}
+body.day-mode nav.scrolled{background:rgba(212,168,67,0.98);}
+body.day-mode .nav-links a{color:rgba(26,10,0,0.7);}
+body.day-mode .nav-links a:hover{color:#5A3010;}
+body.day-mode .nav-logo{color:#5A3010;}
+body.day-mode #hero{background:#D4A843;}
+body.day-mode .hero-title{text-shadow:0 4px 30px rgba(100,50,0,0.5);}
+body.day-mode .section-title{color:#3A2010;}
+body.day-mode .section-body{color:rgba(40,20,5,0.75);}
+body.day-mode .timeline-content{background:rgba(180,120,30,0.1);border-color:rgba(140,80,20,0.3);}
+body.day-mode .pharaoh-card{background:rgba(180,120,30,0.15);border-color:rgba(140,80,20,0.3);}
+body.day-mode .secret-card{background:rgba(180,120,30,0.08);border-color:rgba(140,80,20,0.2);}
+body.day-mode .fact-card{background:rgba(180,120,30,0.05);border-color:rgba(140,80,20,0.2);}
+body.day-mode #video-overlay{background:linear-gradient(to bottom,rgba(0,0,0,0.2) 0%,rgba(0,0,0,0.1) 40%,rgba(0,0,0,0.2) 70%,rgba(0,0,0,0.45) 100%);}
+
+/* ─── NAV TILES ─── */
+.nav-tile{padding:1.5rem 1rem;border:1px solid rgba(201,168,76,0.15);cursor:pointer;transition:all 0.4s;text-align:center;background:rgba(201,168,76,0.03);}
+.nav-tile:hover{background:rgba(201,168,76,0.1);border-color:rgba(201,168,76,0.5);transform:translateY(-3px);}
+.nt-icon{font-size:2rem;margin-bottom:0.8rem;}
+.nt-title{font-family:'Cinzel',serif;font-size:0.7rem;letter-spacing:0.2em;color:var(--gold);margin-bottom:0.4rem;}
+.nt-sub{font-size:0.85rem;color:rgba(245,237,208,0.5);}
+
+/* ─── HIERARCHY ─── */
+.hier-row{max-width:100%;padding:0.6rem 1rem;border:1px solid rgba(201,168,76,0.15);text-align:center;transition:all 0.3s;}
+.hier-row:hover{border-color:rgba(201,168,76,0.4);}
+.hier-t{font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.15em;color:var(--gold);}
+.hier-s{font-size:0.8rem;color:rgba(245,237,208,0.6);margin-top:2px;}
+
+/* ─── AUDIO ─── */
+#audio-btn{position:fixed;bottom:2rem;right:2rem;z-index:900;width:44px;height:44px;border-radius:50%;background:rgba(10,22,40,0.85);border:1px solid rgba(201,168,76,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.3s;color:var(--gold);font-size:1rem;user-select:none;}
+#audio-btn:hover{background:rgba(201,168,76,0.15);border-color:var(--gold);transform:scale(1.1);}
+#audio-btn.playing{border-color:var(--gold);box-shadow:0 0 20px rgba(201,168,76,0.3);}
+#audio-label{position:fixed;bottom:5rem;right:1rem;z-index:900;font-family:'Cinzel',serif;font-size:0.55rem;letter-spacing:0.2em;color:rgba(201,168,76,0.6);text-align:center;pointer-events:none;opacity:0;transition:opacity 0.3s;}
+#audio-label.show{opacity:1;}
+
+/* ─── FOOTER ─── */
+footer{
+  text-align:center;padding:4rem 5%;
+  border-top:1px solid rgba(201,168,76,0.15);
+  font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.3em;
+  color:rgba(201,168,76,0.4);
+}
+footer strong{color:var(--gold);}
+
+/* ─── MOBILE ─── */
+@media(max-width:768px){
+  nav{padding:1rem 1.5rem;}
+  .nav-links{display:none;}
+  #daynight{top:4.5rem;right:1.5rem;}
+  .hero-title{font-size:3rem;}
+  .timeline::before{left:20px;}
+  .timeline-item{flex-direction:column!important;padding-left:40px;}
+  .timeline-dot{position:absolute;left:14px;}
+  .life-sections{grid-template-columns:1fr;}
+  .gallery-grid{grid-template-columns:1fr 1fr;}
+  .gallery-item:nth-child(1){grid-column:span 2;grid-row:span 1;}
+  .gallery-item:nth-child(4){grid-column:span 1;}
+  .gallery-item:nth-child(7){grid-column:span 2;}
+  .section-block{padding:6rem 5% 4rem;}
+  .pharaoh-grid{grid-template-columns:1fr;}
+  body{cursor:auto;}
+  #cursor,#cursor-ring{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- Page transition overlay -->
+<div class="page-transition" id="pt"></div>
+
+<!-- Day/Night toggle -->
+<div id="daynight" onclick="toggleDayNight()">
+  <span id="dn-label">NIGHT</span>
+  <div class="toggle-track"><div class="toggle-thumb"></div></div>
+</div>
+
+<!-- Nav -->
+<nav id="navbar">
+  <a class="nav-logo" href="#" onclick="showPage('home-page',event)">KE<span>MET</span></a>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showPage('home-page',event)">Home</a></li>
+    <li><a href="#" onclick="showPage('history-page',event)">History</a></li>
+    <li><a href="#" onclick="showPage('pharaohs-page',event)">Pharaohs</a></li>
+    <li><a href="#" onclick="showPage('secrets-page',event)">Pyramid Secrets</a></li>
+    <li><a href="#" onclick="showPage('hiero-page',event)">Hieroglyphics</a></li>
+    <li><a href="#" onclick="showPage('life-page',event)">Daily Life</a></li>
+    <li><a href="#" onclick="showPage('explore-page',event)">Exploration</a></li>
+    <li><a href="#" onclick="showPage('gallery-page',event)">Gallery</a></li>
+    <li><a href="#" onclick="showPage('facts-page',event)">Mysteries</a></li>
+  </ul>
+</nav>
+
+<!-- Audio btn -->
+<div id="audio-btn" onclick="toggleAudio()" title="Toggle ambient sound">♪</div>
+<div id="audio-label">AMBIENT</div>
+
+<!-- Hieroglyphics tooltip -->
+<div class="hiero-tooltip" id="hiero-tip">
+  <h4 id="ht-name"></h4>
+  <p id="ht-desc"></p>
+</div>
+
+<!-- Pharaoh detail modal -->
+<div class="pharaoh-detail" id="pharaoh-detail">
+  <div class="pharaoh-detail-close" onclick="closePharaoh()">✕ CLOSE</div>
+  <div class="pharaoh-detail-inner" id="pharaoh-detail-content"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     HOME PAGE
+═══════════════════════════════════════════════════ -->
+<div id="home-page" class="page active">
+<div class="page-bg"></div>
+
+<!-- HERO -->
+<section id="hero">
+
+  <!-- VIDEO BACKGROUNDS (lowest layer) -->
+  <video id="video-night" class="hero-video" autoplay loop muted playsinline preload="auto">
+    <source src="./videos/egypt-night.mp4" type="video/mp4">
+  </video>
+
+  <video id="video-day" class="hero-video" autoplay loop muted playsinline preload="auto">
+    <source src="./videos/egypt-day.mp4" type="video/mp4">
+  </video>
+
+  <!-- Dark gradient overlay for readability -->
+  <div id="video-overlay"></div>
+
+  <!-- Particles -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- Hero content -->
+  <div id="hero-content">
+    <p class="hero-eyebrow">2560 BCE · The Wonder of the Ancient World</p>
+    <h1 class="hero-title">KEMET</h1>
+    <p class="hero-sub">Journey into the Black Land of the Pharaohs</p>
+    <div class="hero-divider"></div>
+    <div class="hero-cta" onclick="showPage('history-page',null)">
+      Begin the Journey
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="M8 3L8 13M8 13L4 9M8 13L12 9" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Drag hint -->
+  <div id="drag-hint">DRAG TO EXPLORE</div>
+
+  <!-- Scroll hint -->
+  <div id="scroll-hint">
+    <p>SCROLL TO DESCEND</p>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- Home explore sections -->
+<section class="section-block" style="background:linear-gradient(to bottom,#060D1A,#0A1628);">
+  <div class="section-eyebrow">The Black Land</div>
+  <h2 class="section-title">Land of Gods<br>& Eternal Kings</h2>
+  <div class="section-sep"></div>
+  <p class="section-body">For three thousand years, a civilization unlike any other flourished along the Nile. They built monuments that defied time, crafted art of breathtaking beauty, and developed a complex society that would influence the entire ancient world.</p>
+  <br><br>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.5rem;max-width:800px;margin-top:2rem;">
+    <div style="text-align:center;padding:2rem;border:1px solid rgba(201,168,76,0.2);">
+      <div style="font-family:'Cinzel Decorative',serif;font-size:2.5rem;color:var(--gold);">3,000</div>
+      <div style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.3em;color:var(--text-muted);margin-top:0.5rem;">YEARS OF CIVILIZATION</div>
+    </div>
+    <div style="text-align:center;padding:2rem;border:1px solid rgba(201,168,76,0.2);">
+      <div style="font-family:'Cinzel Decorative',serif;font-size:2.5rem;color:var(--gold);">2.3M</div>
+      <div style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.3em;color:var(--text-muted);margin-top:0.5rem;">STONES IN THE PYRAMID</div>
+    </div>
+    <div style="text-align:center;padding:2rem;border:1px solid rgba(201,168,76,0.2);">
+      <div style="font-family:'Cinzel Decorative',serif;font-size:2.5rem;color:var(--gold);">481</div>
+      <div style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.3em;color:var(--text-muted);margin-top:0.5rem;">FEET ORIGINAL HEIGHT</div>
+    </div>
+    <div style="text-align:center;padding:2rem;border:1px solid rgba(201,168,76,0.2);">
+      <div style="font-family:'Cinzel Decorative',serif;font-size:2.5rem;color:var(--gold);">170</div>
+      <div style="font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.3em;color:var(--text-muted);margin-top:0.5rem;">PHARAOHS RULED EGYPT</div>
+    </div>
+  </div>
+</section>
+
+<section class="section-block" style="background:linear-gradient(to bottom,#0A1628,#060D1A);text-align:center;">
+  <div class="section-eyebrow">Explore Kemet</div>
+  <h2 class="section-title">Choose Your Path</h2>
+  <div class="section-sep" style="margin:2rem auto;"></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;max-width:1000px;margin:2rem auto 0;">
+    <div onclick="showPage('history-page',null)" class="nav-tile">
+      <div class="nt-icon">⏳</div>
+      <div class="nt-title">HISTORY</div>
+      <div class="nt-sub">From Narmer to Cleopatra</div>
+    </div>
+    <div onclick="showPage('pharaohs-page',null)" class="nav-tile">
+      <div class="nt-icon">👑</div>
+      <div class="nt-title">PHARAOHS</div>
+      <div class="nt-sub">The God-Kings</div>
+    </div>
+    <div onclick="showPage('secrets-page',null)" class="nav-tile">
+      <div class="nt-icon">🔺</div>
+      <div class="nt-title">PYRAMID SECRETS</div>
+      <div class="nt-sub">Hidden Chambers</div>
+    </div>
+    <div onclick="showPage('hiero-page',null)" class="nav-tile">
+      <div class="nt-icon">𓂀</div>
+      <div class="nt-title">HIEROGLYPHICS</div>
+      <div class="nt-sub">Ancient Script</div>
+    </div>
+    <div onclick="showPage('life-page',null)" class="nav-tile">
+      <div class="nt-icon">🏛</div>
+      <div class="nt-title">DAILY LIFE</div>
+      <div class="nt-sub">Society &amp; Culture</div>
+    </div>
+    <div onclick="showPage('explore-page',null)" class="nav-tile">
+      <div class="nt-icon">🔦</div>
+      <div class="nt-title">EXPLORATION</div>
+      <div class="nt-sub">Enter the Pyramid</div>
+    </div>
+    <div onclick="showPage('gallery-page',null)" class="nav-tile">
+      <div class="nt-icon">🖼</div>
+      <div class="nt-title">GALLERY</div>
+      <div class="nt-sub">Visual Journey</div>
+    </div>
+    <div onclick="showPage('facts-page',null)" class="nav-tile">
+      <div class="nt-icon">❓</div>
+      <div class="nt-title">MYSTERIES</div>
+      <div class="nt-sub">Unsolved Enigmas</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>KEMET — AN IMMERSIVE JOURNEY INTO <strong>ANCIENT EGYPT</strong></p>
+  <p style="margin-top:0.5rem;opacity:0.5;">For educational & cinematic purposes</p>
+</footer>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     HISTORY PAGE
+═══════════════════════════════════════════════════ -->
+<div id="history-page" class="page">
+<div class="page-bg"></div>
+<div class="page-header">
+  <p class="section-eyebrow" style="opacity:1;transform:none;">The Chronicle</p>
+  <h1 class="section-title" style="opacity:1;transform:none;">A History of Egypt</h1>
+  <div class="section-sep" style="margin:1.5rem auto;"></div>
+  <p class="section-body" style="opacity:1;transform:none;margin:0 auto;text-align:center;">Three millennia of dynasties, wars, gods, and glory — from the First Pharaoh to the Last Queen</p>
+</div>
+
+<div style="padding:4rem 8%;max-width:1200px;margin:0 auto;">
+<div class="timeline">
+
+<div class="timeline-item">
+  <div class="timeline-content">
+    <div class="timeline-date">c. 3100 BCE</div>
+    <h3>The Unification of Egypt</h3>
+    <p>Narmer, the legendary first pharaoh, united Upper and Lower Egypt under a single crown. This act of unification — commemorated on the Narmer Palette — marked the dawn of one of history's greatest civilizations. The Double Crown symbolized the joining of the Two Lands.</p>
+  </div>
+  <div class="timeline-dot"></div>
+  <div class="timeline-spacer"></div>
+</div>
+
+<div class="timeline-item">
+  <div class="timeline-spacer"></div>
+  <div class="timeline-dot"></div>
+  <div class="timeline-content">
+    <div class="timeline-date">c. 2686–2181 BCE</div>
+    <h3>The Old Kingdom — Age of Pyramids</h3>
+    <p>Egypt's golden age of pyramid construction. Pharaoh Djoser built the first Step Pyramid at Saqqara. His successor Khufu erected the Great Pyramid of Giza — the only surviving Wonder of the Ancient World. The age produced extraordinary art, architecture, and the establishment of divine kingship.</p>
+  </div>
+</div>
+
+<div class="timeline-item">
+  <div class="timeline-content">
+    <div class="timeline-date">c. 2055–1650 BCE</div>
+    <h3>The Middle Kingdom — Renaissance</h3>
+    <p>After a period of fragmentation, Mentuhotep II reunited Egypt, launching a cultural renaissance. Trade flourished, literature blossomed, and the arts reached new sophistication. Sesostris III expanded Egypt's borders deep into Nubia and strengthened the central administration.</p>
+  </div>
+  <div class="timeline-dot"></div>
+  <div class="timeline-spacer"></div>
+</div>
+
+<div class="timeline-item">
+  <div class="timeline-spacer"></div>
+  <div class="timeline-dot"></div>
+  <div class="timeline-content">
+    <div class="timeline-date">c. 1550–1069 BCE</div>
+    <h3>The New Kingdom — Empire of the Sun</h3>
+    <p>Egypt's most powerful and prosperous era. Warrior pharaohs like Thutmose III and Ramses II extended Egypt's empire across the Near East. Akhenaten revolutionized religion, Nefertiti's beauty became legendary, and Tutankhamun's intact tomb astounded the modern world in 1922.</p>
+  </div>
+</div>
+
+<div class="timeline-item">
+  <div class="timeline-content">
+    <div class="timeline-date">c. 1069–332 BCE</div>
+    <h3>The Late Period — Twilight of the Pharaohs</h3>
+    <p>A time of division and foreign rule. Egypt was conquered by Assyrians, Nubians, and Persians — yet Egyptian culture persisted with remarkable resilience. The 26th Dynasty saw a final flowering of native rule before Alexander the Great arrived in 332 BCE.</p>
+  </div>
+  <div class="timeline-dot"></div>
+  <div class="timeline-spacer"></div>
+</div>
+
+<div class="timeline-item">
+  <div class="timeline-spacer"></div>
+  <div class="timeline-dot"></div>
+  <div class="timeline-content">
+    <div class="timeline-date">332–30 BCE</div>
+    <h3>The Ptolemaic Dynasty — Greek Pharaohs</h3>
+    <p>After Alexander's death, his general Ptolemy founded a dynasty that blended Greek and Egyptian culture. Alexandria became the intellectual capital of the world, home to the Great Library. The dynasty ended with Cleopatra VII — the last true pharaoh — whose death in 30 BCE brought Egypt under Roman rule.</p>
+  </div>
+</div>
+
+</div>
+</div>
+
+<div style="text-align:center;padding:4rem 5%;">
+  <div class="section-eyebrow" style="opacity:1;transform:none;">Continue Exploring</div>
+  <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem;">
+    <div class="hero-cta" onclick="showPage('pharaohs-page',null)">Meet the Pharaohs →</div>
+    <div class="hero-cta" onclick="showPage('secrets-page',null)">Pyramid Secrets →</div>
+  </div>
+</div>
+<footer><p>KEMET — ANCIENT EGYPT</p></footer>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     PHARAOHS PAGE
+═══════════════════════════════════════════════════ -->
+<div id="pharaohs-page" class="page">
+<div class="page-bg"></div>
+<div class="page-header">
+  <p class="section-eyebrow" style="opacity:1;transform:none;">The God-Kings</p>
+  <h1 class="section-title" style="opacity:1;transform:none;">Pharaohs of Egypt</h1>
+  <div class="section-sep" style="margin:1.5rem auto;"></div>
+  <p class="section-body" style="opacity:1;transform:none;margin:0 auto;text-align:center;">Living gods who commanded armies, built empires, and shaped eternity</p>
+</div>
+
+<div style="padding:4rem 5%;max-width:1300px;margin:0 auto;">
+<div class="pharaoh-grid">
+
+<div class="pharaoh-card" onclick="openPharaoh('khufu')">
+  <div class="pharaoh-img" style="background:linear-gradient(135deg,#1a0a00,#3a2010,#2a1505);">
+    <div style="font-size:5rem;opacity:0.8;">𓇳</div>
+  </div>
+  <div class="pharaoh-card-body">
+    <h3>Khufu</h3>
+    <div class="reign">c. 2589–2566 BCE · 4th Dynasty</div>
+    <p>Builder of the Great Pyramid of Giza — the most ambitious construction project in human history. Khufu ruled with absolute authority, commanding 20,000 skilled workers to raise his eternal monument.</p>
+  </div>
+</div>
+
+<div class="pharaoh-card" onclick="openPharaoh('tutankhamun')">
+  <div class="pharaoh-img" style="background:linear-gradient(135deg,#0a1a00,#1a3a10,#0a2005);">
+    <div style="font-size:5rem;opacity:0.8;">𓋹</div>
+  </div>
+  <div class="pharaoh-card-body">
+    <h3>Tutankhamun</h3>
+    <div class="reign">c. 1332–1323 BCE · 18th Dynasty</div>
+    <p>The Boy King who died at nineteen yet became Egypt's most famous pharaoh. His undisturbed tomb, discovered by Howard Carter in 1922, contained over 5,000 artifacts including his iconic golden death mask.</p>
+  </div>
+</div>
+
+<div class="pharaoh-card" onclick="openPharaoh('ramses')">
+  <div class="pharaoh-img" style="background:linear-gradient(135deg,#0a001a,#1a0a3a,#100520);">
+    <div style="font-size:5rem;opacity:0.8;">𓂀</div>
+  </div>
+  <div class="pharaoh-card-body">
+    <h3>Ramses II</h3>
+    <div class="reign">c. 1279–1213 BCE · 19th Dynasty</div>
+    <p>Ramses the Great — Egypt's most celebrated warrior-king. He reigned for 66 years, fought the famous Battle of Kadesh, signed history's first peace treaty, and built more temples than any other pharaoh.</p>
+  </div>
+</div>
+
+<div class="pharaoh-card" onclick="openPharaoh('hatshepsut')">
+  <div class="pharaoh-img" style="background:linear-gradient(135deg,#1a0010,#3a001a,#200010);">
+    <div style="font-size:5rem;opacity:0.8;">𓁐</div>
+  </div>
+  <div class="pharaoh-card-body">
+    <h3>Hatshepsut</h3>
+    <div class="reign">c. 1473–1458 BCE · 18th Dynasty</div>
+    <p>One of history's most successful female rulers. Hatshepsut disguised herself as a male pharaoh, wore a false beard, and led Egypt to unprecedented prosperity through trade expeditions and magnificent building projects.</p>
+  </div>
+</div>
+
+<div class="pharaoh-card" onclick="openPharaoh('akhenaten')">
+  <div class="pharaoh-img" style="background:linear-gradient(135deg,#1a1000,#3a2a00,#201800);">
+    <div style="font-size:5rem;opacity:0.8;">𓇼</div>
+  </div>
+  <div class="pharaoh-card-body">
+    <h3>Akhenaten</h3>
+    <div class="reign">c. 1353–1336 BCE · 18th Dynasty</div>
+    <p>The Heretic Pharaoh who shook Egypt to its foundations. Akhenaten abolished the entire Egyptian pantheon and declared Aten — the sun disc — as the sole god, creating history's first known monotheistic state religion.</p>
+  </div>
+</div>
+
+<div class="pharaoh-card" onclick="openPharaoh('cleopatra')">
+  <div class="pharaoh-img" style="background:linear-gradient(135deg,#00101a,#001a3a,#000a20);">
+    <div style="font-size:5rem;opacity:0.8;">𓆃</div>
+  </div>
+  <div class="pharaoh-card-body">
+    <h3>Cleopatra VII</h3>
+    <div class="reign">51–30 BCE · Ptolemaic Dynasty</div>
+    <p>The last active ruler of ancient Egypt. A brilliant polyglot who spoke nine languages, Cleopatra allied with Julius Caesar and Mark Antony in a desperate bid to preserve Egypt's independence against the rising Roman Empire.</p>
+  </div>
+</div>
+
+</div>
+</div>
+<footer><p>KEMET — ANCIENT EGYPT</p></footer>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     PYRAMID SECRETS PAGE
+═══════════════════════════════════════════════════ -->
+<div id="secrets-page" class="page">
+<div class="page-bg"></div>
+<div class="page-header">
+  <p class="section-eyebrow" style="opacity:1;transform:none;">The Great Mystery</p>
+  <h1 class="section-title" style="opacity:1;transform:none;">Pyramid Secrets</h1>
+  <div class="section-sep" style="margin:1.5rem auto;"></div>
+  <p class="section-body" style="opacity:1;transform:none;margin:0 auto;text-align:center;">4,500 years of mystery, discovery, and unanswered questions</p>
+</div>
+
+<div style="padding:4rem 5%;max-width:1300px;margin:0 auto;">
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;margin-bottom:5rem;">
+  <div>
+    <p class="section-eyebrow" style="opacity:1;transform:none;">Construction</p>
+    <h2 style="font-family:'Cinzel Decorative',serif;font-size:2rem;color:var(--gold-light);margin-bottom:1.5rem;">How Was It Built?</h2>
+    <p style="font-size:1.1rem;line-height:1.8;color:rgba(245,237,208,0.75);">The Great Pyramid contains approximately 2.3 million stone blocks, each weighing between 2.5 and 80 tonnes. The precision is staggering — the base is level to within 2.1 centimetres across its 230-metre sides.</p>
+    <p style="font-size:1.1rem;line-height:1.8;color:rgba(245,237,208,0.75);margin-top:1rem;">Recent discoveries include a workers' village at Giza, log books detailing stone transportation, and evidence of internal ramp systems. The workers were skilled, well-fed citizens — not slaves.</p>
+  </div>
+  <div style="border:1px solid rgba(201,168,76,0.2);padding:3rem;text-align:center;">
+    <svg viewBox="0 0 300 250" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:300px;">
+      <polygon points="150,10 20,240 280,240" fill="none" stroke="rgba(201,168,76,0.4)" stroke-width="1"/>
+      <rect x="130" y="130" width="40" height="25" fill="rgba(201,168,76,0.2)" stroke="rgba(201,168,76,0.6)" stroke-width="0.8"/>
+      <text x="150" y="148" font-family="Cinzel, serif" font-size="6" fill="rgba(201,168,76,0.8)" text-anchor="middle">KING'S CHAMBER</text>
+      <rect x="133" y="180" width="34" height="20" fill="rgba(180,140,60,0.15)" stroke="rgba(180,140,60,0.4)" stroke-width="0.8"/>
+      <text x="150" y="193" font-family="Cinzel, serif" font-size="5" fill="rgba(180,140,60,0.7)" text-anchor="middle">QUEEN'S CHAMBER</text>
+      <line x1="150" y1="10" x2="150" y2="130" stroke="rgba(201,168,76,0.2)" stroke-width="0.5" stroke-dasharray="3,3"/>
+      <line x1="150" y1="155" x2="150" y2="180" stroke="rgba(201,168,76,0.2)" stroke-width="0.5" stroke-dasharray="3,3"/>
+      <line x1="80" y1="200" x2="133" y2="200" stroke="rgba(201,168,76,0.2)" stroke-width="0.5"/>
+      <text x="150" y="230" font-family="Cinzel, serif" font-size="7" fill="rgba(201,168,76,0.5)" text-anchor="middle">PYRAMID CROSS-SECTION</text>
+    </svg>
+  </div>
+</div>
+
+<div class="secrets-grid">
+  <div class="secret-card">
+    <div class="secret-icon">🧭</div>
+    <h3>Perfect Alignment</h3>
+    <p>The Great Pyramid is aligned to true north with an error of only 0.05 degrees — more accurate than the Greenwich Observatory. How ancient Egyptians achieved this without modern instruments remains a mystery.</p>
+  </div>
+  <div class="secret-card">
+    <div class="secret-icon">🚪</div>
+    <h3>Hidden Chambers</h3>
+    <p>In 2017, cosmic-ray muon scanning revealed a previously unknown void above the Grand Gallery — at least 30 metres long. What it contains remains unknown. Archaeologists suspect more chambers may exist.</p>
+  </div>
+  <div class="secret-card">
+    <div class="secret-icon">⚖️</div>
+    <h3>Mathematical Precision</h3>
+    <p>The ratio of the pyramid's perimeter to its height equals 2π to remarkable accuracy. The slope angle of 51°51' encodes the golden ratio φ. Whether intentional or coincidental divides scholars to this day.</p>
+  </div>
+  <div class="secret-card">
+    <div class="secret-icon">🔬</div>
+    <h3>The Missing Mummy</h3>
+    <p>Khufu's sarcophagus was found empty when explorers first entered. No mummy, no treasure. Whether the pyramid was ever actually used as a tomb — or served another purpose entirely — remains debated.</p>
+  </div>
+  <div class="secret-card">
+    <div class="secret-icon">⚡</div>
+    <h3>The Power Theory</h3>
+    <p>Some researchers propose the pyramids functioned as energy-focusing structures. The granite-lined King's Chamber does exhibit unusual acoustic resonance. Mainstream archaeology dismisses such theories, but the chamber's properties are undeniable.</p>
+  </div>
+  <div class="secret-card">
+    <div class="secret-icon">🌌</div>
+    <h3>Orion Correlation</h3>
+    <p>Robert Bauval's 1983 theory proposes the three Giza pyramids mirror the three belt stars of Orion, aligned as they appeared in 10,500 BCE. The Nile mirrors the Milky Way. Critics dispute the date; the alignment itself is striking.</p>
+  </div>
+</div>
+</div>
+<footer><p>KEMET — ANCIENT EGYPT</p></footer>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     HIEROGLYPHICS PAGE
+═══════════════════════════════════════════════════ -->
+<div id="hiero-page" class="page">
+<div class="page-bg"></div>
+<div class="page-header">
+  <p class="section-eyebrow" style="opacity:1;transform:none;">The Sacred Script</p>
+  <h1 class="section-title" style="opacity:1;transform:none;">Hieroglyphics</h1>
+  <div class="section-sep" style="margin:1.5rem auto;"></div>
+  <p class="section-body" style="opacity:1;transform:none;margin:0 auto;text-align:center;">The world's most beautiful writing system — used for 3,500 years, forgotten for 1,400, rediscovered through the Rosetta Stone</p>
+</div>
+<div style="padding:4rem 5%;max-width:1300px;margin:0 auto;">
+  <p style="font-size:1.1rem;line-height:1.8;color:rgba(245,237,208,0.75);margin-bottom:3rem;">Hover over each symbol to learn its meaning and phonetic value. Ancient Egyptian hieroglyphics contained over 700 signs, combining logographic, alphabetic, and syllabic elements.</p>
+  <div class="hiero-grid" id="hiero-grid"></div>
+</div>
+<footer><p>KEMET — ANCIENT EGYPT</p></footer>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     DAILY LIFE PAGE
+═══════════════════════════════════════════════════ -->
+<div id="life-page" class="page">
+<div class="page-bg"></div>
+<div class="page-header">
+  <p class="section-eyebrow" style="opacity:1;transform:none;">The People of Kemet</p>
+  <h1 class="section-title" style="opacity:1;transform:none;">Daily Life</h1>
+  <div class="section-sep" style="margin:1.5rem auto;"></div>
+  <p class="section-body" style="opacity:1;transform:none;margin:0 auto;text-align:center;">Beyond the pharaohs and pyramids lay a vibrant, complex society of farmers, artisans, priests, and merchants</p>
+</div>
+<div style="padding:4rem 5%;max-width:1300px;margin:0 auto;">
+
+  <div style="margin-bottom:4rem;">
+    <h2 style="font-family:'Cinzel Decorative',serif;font-size:1.5rem;color:var(--gold-light);margin-bottom:2rem;">Social Hierarchy</h2>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:0.5rem;max-width:600px;">
+      <div class="hier-row" style="width:30%;"><div class="hier-t">PHARAOH</div><div class="hier-s">Living God</div></div>
+      <div class="hier-row" style="width:45%;"><div class="hier-t">VIZIER & NOBLES</div><div class="hier-s">Administrators</div></div>
+      <div class="hier-row" style="width:60%;"><div class="hier-t">PRIESTS & SCRIBES</div><div class="hier-s">Knowledge Keepers</div></div>
+      <div class="hier-row" style="width:75%;"><div class="hier-t">SOLDIERS & ARTISANS</div><div class="hier-s">Craftsmen & Warriors</div></div>
+      <div class="hier-row" style="width:90%;"><div class="hier-t">FARMERS & LABOURERS</div><div class="hier-s">The Foundation of Egypt</div></div>
+    </div>
+  </div>
+
+  <div class="life-sections">
+    <div class="life-card">
+      <h3>FOOD & AGRICULTURE</h3>
+      <p>The Nile's annual flood deposited rich black silt, making Egypt's farmland extraordinarily fertile. Egyptians grew emmer wheat, barley, flax, and vegetables. Beer and bread were staples consumed by all classes. The wealthy enjoyed roasted meats, figs, dates, and imported wines.</p>
+    </div>
+    <div class="life-card">
+      <h3>FAMILY & HOME</h3>
+      <p>Most Egyptians lived in mud-brick homes along the Nile. Nuclear families were the norm, with women holding remarkable legal rights — they could own property, initiate divorce, and testify in court. Children played with clay toys; board games like Senet were popular among adults.</p>
+    </div>
+    <div class="life-card">
+      <h3>MEDICINE & SCIENCE</h3>
+      <p>Egyptian medicine was sophisticated for its time. Physicians treated wounds, set broken bones, and performed surgery. The Ebers Papyrus documents over 700 remedies. They understood the pulse, connected heart to blood circulation, and correctly identified certain disease symptoms.</p>
+    </div>
+    <div class="life-card">
+      <h3>RELIGION & AFTERLIFE</h3>
+      <p>Religion permeated every aspect of Egyptian life. The gods — over 2,000 of them — governed nature, emotion, and fate. Death was not an end but a transition. Elaborate burial rituals, mummification, and the Book of the Dead guided souls through the Duat to eternal paradise.</p>
+    </div>
+    <div class="life-card">
+      <h3>ART & WRITING</h3>
+      <p>Egyptian art followed strict conventions: figures shown in composite view, with head and legs in profile but torso facing forward. Scribes trained for years to master hieroglyphs. Literature included love poetry, wisdom texts, and adventure stories like The Tale of Sinuhe.</p>
+    </div>
+    <div class="life-card">
+      <h3>FASHION & BEAUTY</h3>
+      <p>Egyptians were remarkably fashion-conscious. White linen was the fabric of choice, with the wealthy wearing finely pleated garments. Both men and women wore kohl eyeliner — not just for beauty but to reduce glare and repel insects. Wigs, perfumes, and jewellery completed the look.</p>
+    </div>
+  </div>
+</div>
+<footer><p>KEMET — ANCIENT EGYPT</p></footer>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     EXPLORATION PAGE
+═══════════════════════════════════════════════════ -->
+<div id="explore-page" class="page">
+<div class="page-bg"></div>
+<div class="page-header">
+  <p class="section-eyebrow" style="opacity:1;transform:none;">Descend Into History</p>
+  <h1 class="section-title" style="opacity:1;transform:none;">Enter the Pyramid</h1>
+  <div class="section-sep" style="margin:1.5rem auto;"></div>
+  <p class="section-body" style="opacity:1;transform:none;margin:0 auto;text-align:center;">Follow the path of explorers who first penetrated the Great Pyramid's ancient passages</p>
+</div>
+<div style="padding:4rem 8%;max-width:900px;margin:0 auto;">
+  <div class="explore-step">
+    <div class="step-num">01</div>
+    <div class="step-content">
+      <h3>THE ORIGINAL ENTRANCE</h3>
+      <p>The true entrance lies on the north face, 17 metres above ground level. A carved granite plug originally blocked the ascending passage. Arab caliph Al-Ma'mun's workers in 820 CE forced a tunnel through the softer limestone to bypass it — this tunnel is still used by visitors today.</p>
+    </div>
+  </div>
+  <div class="explore-step">
+    <div class="step-num">02</div>
+    <div class="step-content">
+      <h3>THE DESCENDING PASSAGE</h3>
+      <p>A narrow shaft descending at 26° for 105 metres leads to the Subterranean Chamber, carved into bedrock beneath the pyramid. This chamber was left unfinished — its purpose unknown. Some believe it was a decoy tomb to fool grave robbers.</p>
+    </div>
+  </div>
+  <div class="explore-step">
+    <div class="step-num">03</div>
+    <div class="step-content">
+      <h3>THE GRAND GALLERY</h3>
+      <p>Rising 8.74 metres high and 46 metres long, the Grand Gallery is one of antiquity's most impressive architectural achievements. Its corbelled limestone walls rise in seven overlapping tiers. The gallery leads upward to the King's Chamber with a sense of mounting grandeur.</p>
+    </div>
+  </div>
+  <div class="explore-step">
+    <div class="step-num">04</div>
+    <div class="step-content">
+      <h3>THE KING'S CHAMBER</h3>
+      <p>At the heart of the pyramid lies a room of red granite. The walls, ceiling, and floor — all Aswan granite transported 800km. An empty lidless sarcophagus sits to the west. Five stress-relieving chambers above prevent the ceiling collapsing under millions of tonnes of stone. A 2017 muon scan detected an unknown void just above.</p>
+    </div>
+  </div>
+  <div class="explore-step">
+    <div class="step-num">05</div>
+    <div class="step-content">
+      <h3>THE AIR SHAFTS</h3>
+      <p>Four narrow shafts — two from the King's Chamber, two from the Queen's Chamber — point toward specific stars. The King's shafts align with Orion's Belt and Thuban (the pole star in 2560 BCE). Their purpose remains debated: ventilation, soul passages, or astronomical sighting tubes.</p>
+    </div>
+  </div>
+</div>
+<footer><p>KEMET — ANCIENT EGYPT</p></footer>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     GALLERY PAGE
+═══════════════════════════════════════════════════ -->
+<div id="gallery-page" class="page">
+<div class="page-bg"></div>
+<div class="page-header">
+  <p class="section-eyebrow" style="opacity:1;transform:none;">Visual Journey</p>
+  <h1 class="section-title" style="opacity:1;transform:none;">Gallery</h1>
+  <div class="section-sep" style="margin:1.5rem auto;"></div>
+</div>
+<div style="padding:2rem 3%;max-width:1400px;margin:0 auto;">
+  <div class="gallery-grid">
+    <div class="gallery-item">
+      <div class="gallery-item-inner">
+        <div class="gallery-icon">🔺</div>
+        <span>Great Pyramid at Dawn</span>
+      </div>
+      <div class="gallery-overlay"><p>GIZA · THE GREAT PYRAMID</p></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-item-inner">
+        <div class="gallery-icon">🦁</div>
+        <span>The Great Sphinx</span>
+      </div>
+      <div class="gallery-overlay"><p>GIZA · THE SPHINX</p></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-item-inner">
+        <div class="gallery-icon">👁</div>
+        <span>Eye of Horus</span>
+      </div>
+      <div class="gallery-overlay"><p>SYMBOL · WADJET</p></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-item-inner">
+        <div class="gallery-icon">🏛</div>
+        <span>Temple of Karnak</span>
+      </div>
+      <div class="gallery-overlay"><p>LUXOR · KARNAK TEMPLE</p></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-item-inner">
+        <div class="gallery-icon">☀️</div>
+        <span>Ra — God of the Sun</span>
+      </div>
+      <div class="gallery-overlay"><p>DEITY · RA-HORAKHTY</p></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-item-inner">
+        <div class="gallery-icon">🐍</div>
+        <span>Uraeus Serpent</span>
+      </div>
+      <div class="gallery-overlay"><p>SYMBOL · DIVINE PROTECTION</p></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-item-inner" style="flex-direction:row;gap:3rem;">
+        <span style="font-size:2rem;opacity:0.4;">𓂀 𓇳 𓋹 𓁐 𓇼 𓆃 𓏏 𓅓</span>
+      </div>
+      <div class="gallery-overlay"><p>HIEROGLYPHICS · THE SACRED SCRIPT</p></div>
+    </div>
+  </div>
+</div>
+<footer><p>KEMET — ANCIENT EGYPT</p></footer>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     MYSTERIES PAGE
+═══════════════════════════════════════════════════ -->
+<div id="facts-page" class="page">
+<div class="page-bg"></div>
+<div class="page-header">
+  <p class="section-eyebrow" style="opacity:1;transform:none;">What We Don't Know</p>
+  <h1 class="section-title" style="opacity:1;transform:none;">Unsolved Mysteries</h1>
+  <div class="section-sep" style="margin:1.5rem auto;"></div>
+  <p class="section-body" style="opacity:1;transform:none;margin:0 auto;text-align:center;">Ancient Egypt continues to confound and astonish even the most seasoned scholars</p>
+</div>
+<div style="padding:4rem 5%;max-width:1300px;margin:0 auto;">
+  <div class="facts-grid">
+    <div class="fact-card">
+      <div class="fact-num">MYSTERY 01</div>
+      <h3>Where Is Nefertiti?</h3>
+      <p>Queen Nefertiti — perhaps the most powerful woman in Egyptian history — vanished from all records around 1336 BCE. Some believe she became pharaoh under the name Neferneferuaten. Her tomb has never been found. DNA analysis of unidentified mummies may hold the answer.</p>
+    </div>
+    <div class="fact-card">
+      <div class="fact-num">MYSTERY 02</div>
+      <h3>The Sphinx's Lost Nose</h3>
+      <p>Popular belief blames Napoleon's troops — but 18th century drawings already show the Sphinx noseless. The real culprit appears to be Muhammad Sa'im al-Dahr, a Sufi Muslim who defaced it in 1378 CE as an act of religious iconoclasm. But what it originally looked like remains debated.</p>
+    </div>
+    <div class="fact-card">
+      <div class="fact-num">MYSTERY 03</div>
+      <h3>The Dendera Light</h3>
+      <p>A relief at the Temple of Dendera appears to show figures holding what resembles modern electric light bulbs. Fringe theorists claim ancient Egyptians had electricity. Egyptologists maintain it depicts a lotus flower with a serpent — a standard mythological motif. The debate refuses to die.</p>
+    </div>
+    <div class="fact-card">
+      <div class="fact-num">MYSTERY 04</div>
+      <h3>The Labyrinth of Egypt</h3>
+      <p>Ancient Greek visitors — including Herodotus — described a colossal building near Lake Moeris containing 3,000 rooms, half underground. Herodotus called it more impressive than the pyramids. Despite its precise description, this structure has never been found. Ground-penetrating radar may soon change that.</p>
+    </div>
+    <div class="fact-card">
+      <div class="fact-num">MYSTERY 05</div>
+      <h3>Khufu's Second Boat</h3>
+      <p>A solar boat buried beside the Great Pyramid was excavated in 1954 — now reassembled in a dedicated museum. A second sealed pit was discovered alongside it. When finally opened in 1987, it contained another disassembled boat. Why two? Their purpose — funerary, symbolic, or functional — remains unclear.</p>
+    </div>
+    <div class="fact-card">
+      <div class="fact-num">MYSTERY 06</div>
+      <h3>The Age of the Sphinx</h3>
+      <p>Conventional archaeology dates the Sphinx to around 2500 BCE. But geologist Robert Schoch argues the erosion patterns on its body were caused by heavy rainfall — which last occurred in Egypt around 7,000–10,000 BCE. If true, the Sphinx predates dynastic Egypt entirely, pointing to a lost civilization.</p>
+    </div>
+  </div>
+</div>
+<footer><p>KEMET — ANCIENT EGYPT</p></footer>
+</div>
+
+<script>
+// ─── STATE ───
+let isDayMode = false;
+
+// ─── CURSOR ───
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX + 'px';
+  cur.style.top = e.clientY + 'px';
+  rx += (e.clientX - rx) * 0.12;
+  ry += (e.clientY - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+});
+function animRing() {
+  rx += (parseFloat(cur.style.left || 0) - rx) * 0.12;
+  ry += (parseFloat(cur.style.top || 0) - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+// ─── NAV SCROLL ───
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ─── DAY/NIGHT VIDEO SWITCH ───
+const videoNight = document.getElementById('video-night');
+const videoDay   = document.getElementById('video-day');
+
+function toggleDayNight() {
+  isDayMode = !isDayMode;
+  document.body.classList.toggle('day-mode', isDayMode);
+  document.getElementById('dn-label').textContent = isDayMode ? 'DAY' : 'NIGHT';
+
+  // Fade videos with CSS transitions (handled by the .day-mode rules)
+  // Ensure both are playing so the switch is seamless
+  videoNight.play().catch(() => {});
+  videoDay.play().catch(() => {});
+}
+
+// Autoplay fix — ensure videos play on load with muted fallback
+window.addEventListener("load", () => {
+  document.querySelectorAll("video").forEach(v => {
+    v.play().catch(() => {
+      v.muted = true;
+      v.play();
+    });
+  });
+});
+
+// ─── PAGE TRANSITIONS ───
+function showPage(id, e) {
+  if (e) e.preventDefault();
+  const pt = document.getElementById('pt');
+  pt.className = 'page-transition enter';
+  setTimeout(() => {
+    document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
+    const target = document.getElementById(id);
+    if (target) { target.style.display = 'block'; window.scrollTo(0,0); }
+    pt.className = 'page-transition exit';
+    setTimeout(() => initInView(), 100);
+  }, 500);
+}
+
+// ─── INTERSECTION OBSERVER ───
+function initInView() {
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in-view'); });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.timeline-item, .pharaoh-card, .secret-card, .hiero-symbol, .life-card, .explore-step, .gallery-item, .fact-card, .section-block').forEach(el => obs.observe(el));
+}
+initInView();
+
+// ─── PARTICLES ───
+const pc = document.getElementById('particles-canvas');
+if (pc) {
+  const ctx = pc.getContext('2d');
+  let particles = [];
+  function resizePC() { pc.width = window.innerWidth; pc.height = window.innerHeight; }
+  resizePC();
+  window.addEventListener('resize', resizePC);
+  for (let i = 0; i < 60; i++) {
+    particles.push({
+      x: Math.random() * pc.width, y: Math.random() * pc.height,
+      r: Math.random() * 1.5 + 0.3,
+      vx: (Math.random() - 0.5) * 0.3, vy: -Math.random() * 0.5 - 0.1,
+      alpha: Math.random() * 0.5 + 0.1
+    });
+  }
+  function drawParticles() {
+    ctx.clearRect(0, 0, pc.width, pc.height);
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(201,168,76,${p.alpha})`;
+      ctx.fill();
+      p.x += p.vx; p.y += p.vy;
+      if (p.y < -5) { p.y = pc.height + 5; p.x = Math.random() * pc.width; }
+    });
+    requestAnimationFrame(drawParticles);
+  }
+  drawParticles();
+}
+
+// ─── HIEROGLYPHICS ───
+const hieroData = [
+  {sym:'𓂀',label:'WADJET',name:'Eye of Horus (Wadjet)',desc:'Symbol of protection, royal power, and good health. One of the most potent amulets in ancient Egypt.'},
+  {sym:'𓇳',label:'RA',name:'Solar Disc (Ra)',desc:'The sun god Ra — supreme deity of the Egyptian pantheon. Represented eternal life and divine kingship.'},
+  {sym:'𓋹',label:'ANKH',name:'Ankh — Key of Life',desc:'Symbol of life and immortality. Gods carried it to represent their power to give life. Phonetic value: "ankh".'},
+  {sym:'𓏏',label:'T',name:'Bread Loaf (T)',desc:'Phonetic hieroglyph representing the sound "t". Also the determinative for bread and feminine nouns.'},
+  {sym:'𓅓',label:'M',name:'Owl (M)',desc:'Represents the sound "m". The owl faces left — ancient Egyptians believed dangerous symbols should face away from text.'},
+  {sym:'𓈖',label:'N',name:'Water (N)',desc:'Zigzag lines representing water and the Nile. Phonetic value "n". Also used as a determinative for water-related words.'},
+  {sym:'𓇼',label:'ATEN',name:'Aten — The Sun Disc',desc:'The sun disc with rays ending in hands. Symbol of Akhenaten\'s monotheistic revolution. Each ray offers the ankh of life.'},
+  {sym:'𓆃',label:'COBRA',name:'Cobra (Djet)',desc:'The rearing cobra or uraeus — symbol of divine authority and protection. Worn on the pharaoh\'s crown.'},
+  {sym:'𓁐',label:'WOMAN',name:'Seated Woman',desc:'Determinative used after female names and words referring to women. Also part of words relating to femininity and goddesses.'},
+  {sym:'𓃀',label:'LEG',name:'Walking Leg (B)',desc:'Represents the sound "b". Also used as a determinative for words related to movement and walking.'},
+  {sym:'𓆑',label:'VIPER',name:'Horned Viper (F)',desc:'Phonetic sign representing the sound "f". The horned viper (Cerastes cerastes) was common in the Egyptian desert.'},
+  {sym:'𓎛',label:'H',name:'Twisted Flax (H)',desc:'Twisted wick or flax, representing the sound "h". Used in common words including the word for house (hwt).'},
+];
+
+const grid = document.getElementById('hiero-grid');
+const tip = document.getElementById('hiero-tip');
+if (grid) {
+  hieroData.forEach((h, i) => {
+    const div = document.createElement('div');
+    div.className = 'hiero-symbol';
+    div.style.transitionDelay = (i * 0.05) + 's';
+    div.innerHTML = `<div class="sym">${h.sym}</div><div class="label">${h.label}</div>`;
+    div.addEventListener('mouseenter', e => {
+      document.getElementById('ht-name').textContent = h.name;
+      document.getElementById('ht-desc').textContent = h.desc;
+      tip.classList.add('visible');
+    });
+    div.addEventListener('mousemove', e => {
+      tip.style.left = (e.clientX + 20) + 'px';
+      tip.style.top = (e.clientY - 20) + 'px';
+    });
+    div.addEventListener('mouseleave', () => tip.classList.remove('visible'));
+    grid.appendChild(div);
+  });
+}
+
+// ─── PHARAOH DETAILS ───
+const pharaohDetails = {
+  khufu: {
+    title: 'Khufu', subtitle: 'c. 2589–2566 BCE · 4th Dynasty · Old Kingdom',
+    icon: '𓇳',
+    body: `<p style="font-size:1.1rem;line-height:1.8;margin-bottom:1.5rem;">Khufu (Cheops in Greek) was the second pharaoh of the Fourth Dynasty. His Great Pyramid at Giza stood as the tallest man-made structure on Earth for 3,800 years.</p>
+    <p style="font-size:1.1rem;line-height:1.8;margin-bottom:1.5rem;">Ironically, the only confirmed ancient portrait of this monumental builder is a tiny 7.5cm ivory figurine — the smallest royal sculpture ever found in Egypt.</p>
+    <p style="font-size:1.1rem;line-height:1.8;">His pyramid originally stood 146.5 metres tall, contained 2.3 million stone blocks, and required an estimated 20,000 workers over 20 years. The logistics of this feat — feeding, housing, and organizing such a workforce — remain extraordinary.</p>`
+  },
+  tutankhamun: {
+    title: 'Tutankhamun', subtitle: 'c. 1332–1323 BCE · 18th Dynasty · New Kingdom',
+    icon: '𓋹',
+    body: `<p style="font-size:1.1rem;line-height:1.8;margin-bottom:1.5rem;">Tutankhamun became pharaoh at approximately age eight or nine, likely the son of the heretic pharaoh Akhenaten. His brief nine-year reign was largely spent reversing his father's religious revolution.</p>
+    <p style="font-size:1.1rem;line-height:1.8;margin-bottom:1.5rem;">When Howard Carter discovered his intact tomb (KV62) in 1922, it contained over 5,000 artifacts: gilded furniture, weapons, clothing, and four nested coffins — the innermost of solid gold weighing 110kg.</p>
+    <p style="font-size:1.1rem;line-height:1.8;">His famous golden death mask weighs 10.23kg of solid gold inlaid with lapis lazuli, carnelian, and obsidian. The "Curse of the Pharaohs" — a media invention — emerged after several early excavation team members died, though statistically unremarkably.</p>`
+  },
+  ramses: {
+    title: 'Ramses II — The Great', subtitle: 'c. 1279–1213 BCE · 19th Dynasty · New Kingdom',
+    icon: '𓂀',
+    body: `<p style="font-size:1.1rem;line-height:1.8;margin-bottom:1.5rem;">Ramses II reigned for 66 years — one of the longest reigns in Egyptian history. He fathered over 100 children, built more monuments than any other pharaoh, and had his name inscribed on existing statues to claim them as his own.</p>
+    <p style="font-size:1.1rem;line-height:1.8;margin-bottom:1.5rem;">The Battle of Kadesh (1274 BCE) against the Hittites ended inconclusively. Both sides claimed victory. The subsequent peace treaty — signed around 1259 BCE — is the world's earliest surviving international peace agreement, copies preserved in both Egypt and Turkey.</p>
+    <p style="font-size:1.1rem;line-height:1.8;">Abu Simbel, his greatest monument, contains four 20-metre statues of himself guarding the entrance. Twice a year, sunlight penetrates 60 metres into the temple to illuminate his seated statue — a feat of astronomical engineering.</p>`
+  },
+  hatshepsut: {
+    title: 'Hatshepsut', subtitle: 'c. 1473–1458 BCE · 18th Dynasty · New Kingdom',
+    icon: '𓁐',
+    body: `<p style="font-size:1.1rem;line-height:1.8;margin-bottom:1.5rem;">Hatshepsut was the daughter of Thutmose I and wife of Thutmose II. When her husband died, she became regent for her stepson Thutmose III — then declared herself pharaoh, donning the double crown and false beard.</p>
+    <p style="font-size:1.1rem;line-height:1.8;margin-bottom:1.5rem;">Her reign was one of Egypt's most prosperous. She organized a famous trading expedition to the land of Punt (likely modern Somalia), returning with myrrh trees, ebony, gold, and exotic animals. She built the magnificent mortuary temple at Deir el-Bahari.</p>
+    <p style="font-size:1.1rem;line-height:1.8;">After her death, Thutmose III systematically erased her image and name from monuments — possibly to ensure a smooth succession for his own son. She was effectively lost to history until the 19th century, when scholars pieced together her story from surviving fragments.</p>`
+  },
+  akhenaten: {
+    title: 'Akhenaten', subtitle: 'c. 1353–1336 BCE · 18th Dynasty · New Kingdom',
+    icon: '𓇼',
+    body: `<p style="font-size:1.1rem;line-height:1.8;margin-bottom:1.5rem;">Born Amenhotep IV, he changed his name to Akhenaten ("Effective for Aten") and launched the most radical religious revolution in Egyptian history. He abolished all gods except Aten — the sun disc — and closed the powerful temples of Amun.</p>
+    <p style="font-size:1.1rem;line-height:1.8;margin-bottom:1.5rem;">He built an entirely new capital city, Akhetaten (modern Amarna), in the desert. His art style broke all conventions: elongated skulls, sunken eyes, pendulous bellies — possibly representing a divine androgyny, or possibly reflecting a medical condition.</p>
+    <p style="font-size:1.1rem;line-height:1.8;">His queen Nefertiti may have ruled alongside him as equal co-pharaoh. After his death, his revolution was dismantled, his city abandoned, and his name chiselled from monuments. He became the Damnatio Memoriae — the erased one. His connection to Moses and the origins of monotheism remains a subject of scholarly debate.</p>`
+  },
+  cleopatra: {
+    title: 'Cleopatra VII Philopator', subtitle: '51–30 BCE · Ptolemaic Dynasty',
+    icon: '𓆃',
+    body: `<p style="font-size:1.1rem;line-height:1.8;margin-bottom:1.5rem;">The last active ruler of the Ptolemaic Kingdom of Egypt was not Egyptian but Macedonian Greek by heritage — yet she was the first Ptolemaic ruler to learn the Egyptian language. She spoke nine languages total, including Hebrew, Ethiopian, and Aramaic.</p>
+    <p style="font-size:1.1rem;line-height:1.8;margin-bottom:1.5rem;">Ancient sources describe her as captivating not primarily for physical beauty but for her intelligence, wit, and voice. She allied with Julius Caesar (by whom she had a son, Caesarion) and later Mark Antony (with whom she had three children).</p>
+    <p style="font-size:1.1rem;line-height:1.8;">After Antony's defeat by Octavian at Actium in 31 BCE, and Antony's suicide, Cleopatra chose death over the humiliation of being paraded through Rome in chains. She died on August 12, 30 BCE — traditionally by snakebite, though some historians suggest poison. With her died the last independent Egyptian dynasty.</p>`
+  }
+};
+
+function openPharaoh(id) {
+  const d = pharaohDetails[id];
+  if (!d) return;
+  const content = document.getElementById('pharaoh-detail-content');
+  content.innerHTML = `
+    <div style="font-size:5rem;margin-bottom:1rem;">${d.icon}</div>
+    <h2 style="font-family:'Cinzel Decorative',serif;font-size:2rem;color:var(--gold-light);margin-bottom:0.5rem;">${d.title}</h2>
+    <div style="font-family:'Cinzel',serif;font-size:0.7rem;letter-spacing:0.2em;color:var(--gold);margin-bottom:2rem;">${d.subtitle}</div>
+    <div style="width:60px;height:1px;background:linear-gradient(to right,transparent,var(--gold),transparent);margin:0 auto 2rem;"></div>
+    ${d.body}
+  `;
+  document.getElementById('pharaoh-detail').classList.add('open');
+}
+function closePharaoh() {
+  document.getElementById('pharaoh-detail').classList.remove('open');
+}
+document.getElementById('pharaoh-detail').addEventListener('click', e => {
+  if (e.target === document.getElementById('pharaoh-detail')) closePharaoh();
+});
+
+// ─── AUDIO (ambient soundtrack) ───
+const ambientAudio = new Audio('./ambient.wav?v=2');
+ambientAudio.loop = true;
+ambientAudio.preload = 'auto';
+ambientAudio.volume = 0;
+
+let playing = false;
+let fadeInterval = null;
+
+function fadeTo(targetVol, duration, onDone) {
+  clearInterval(fadeInterval);
+  const startVol = ambientAudio.volume;
+  const steps = 30;
+  const stepTime = duration / steps;
+  const delta = (targetVol - startVol) / steps;
+  let step = 0;
+  fadeInterval = setInterval(() => {
+    step++;
+    ambientAudio.volume = Math.max(0, Math.min(1, startVol + delta * step));
+    if (step >= steps) {
+      clearInterval(fadeInterval);
+      ambientAudio.volume = targetVol;
+      if (onDone) onDone();
+    }
+  }, stepTime);
+}
+
+function toggleAudio() {
+  const btn = document.getElementById('audio-btn');
+  const lbl = document.getElementById('audio-label');
+
+  if (!playing) {
+    ambientAudio.play().catch(() => {});
+    fadeTo(1.0, 2000);
+  } else {
+    fadeTo(0, 1000, () => {
+      ambientAudio.pause();
+    });
+  }
+
+  playing = !playing;
+  btn.classList.toggle('playing', playing);
+  btn.textContent = playing ? '♫' : '♪';
+  lbl.classList.toggle('show', playing);
+}
+
+// ─── KEYBOARD ESCAPE ───
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closePharaoh();
+});
+</script>
+</body>
+</html>

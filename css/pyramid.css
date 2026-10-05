@@ -1,0 +1,230 @@
+/* ═══ PYRAMID SECRETS — The Stone That Touches the Sky ═══ */
+.kp--pyramid-secrets { background: #050b16; }
+body.day-mode .kp--pyramid-secrets { background: #eadcc0; }
+.py-hero { background: #050b16; }
+body.day-mode .py-hero { background: #d9b88a; }
+
+/* stage: realistic plate + camera (one composited transform) */
+.py-scene { pointer-events: auto; overflow: hidden; perspective: 1800px; cursor: grab; touch-action: pan-y; outline: none; }
+.py-scene.is-drag { cursor: grabbing; }
+.py-scene:focus-visible { box-shadow: inset 0 0 0 2px rgba(228, 196, 106, .6); }
+.py-cam { position: absolute; inset: 0; will-change: transform; transform-style: preserve-3d; }
+.py-plate { position: absolute; }
+.py-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; background: center / cover no-repeat; user-select: none; -webkit-user-drag: none; }
+.py-plate[data-plate="night"] .py-img--night, .py-plate[data-plate="day"] .py-img--day { opacity: 1; }
+.py-stars { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; transition: opacity 1.2s; }
+.py-plate[data-plate="day"] .py-stars { opacity: 0; }
+.py-ov { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.py-ov * { vector-effect: non-scaling-stroke; }
+.py-casing { opacity: 0; transition: opacity 1.4s ease; }
+.py-casing .py-cas-edge { fill: none; stroke: rgba(255, 250, 236, .75); stroke-width: 1.2px; }
+.py-casing .py-cas-edge--r { stroke: rgba(255, 245, 225, .4); }
+.py-rise { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0); transition: transform 2.6s cubic-bezier(.3, .6, .2, 1); }
+.is-cased .py-casing { opacity: 1; }
+.py-cas-tint { mix-blend-mode: soft-light; opacity: .55; }
+.is-cased .py-rise { transform: none; }
+.py-xray { opacity: 0; transition: opacity 1s ease; }
+.py-hero[data-mode="cutaway"] .py-xray { opacity: 1; }
+.py-xray-dark { fill: rgba(2, 7, 16, .66); }
+body.day-mode .py-xray-dark { fill: rgba(28, 18, 8, .58); }
+.py-xray-tri { fill: none; stroke: rgba(243, 217, 138, .7); stroke-width: 1px; stroke-dasharray: 5 5; }
+.py-x-pass { stroke: #F3D98A; stroke-linecap: round; }
+.py-x-shaft { stroke: rgba(243, 217, 138, .6); stroke-width: 1px; }
+.py-x-room { fill: rgba(243, 217, 138, .16); stroke: #F3D98A; stroke-width: 1.3px; }
+.py-x-gal { fill: rgba(243, 217, 138, .3); }
+.py-x-void { fill: rgba(224, 144, 122, .25); stroke: #E0907A; stroke-width: 1.3px; stroke-dasharray: 5 4; }
+.py-x-ground { stroke: rgba(239, 230, 204, .45); stroke-width: 1px; stroke-dasharray: 3 5; }
+.py-spots { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .8s .3s; }
+.py-hero[data-mode="cutaway"] .py-spots { opacity: 1; }
+.py-hero[data-mode="cutaway"] .py-spot { pointer-events: auto; }
+.py-spot { position: absolute; display: flex; align-items: center; gap: .45rem; padding: 0 !important; pointer-events: none; transform: translate(-6px, -6px); }
+.py-spot i { display: block; flex: none; width: 12px; height: 12px; border: 1px solid #F3D98A; background: rgba(243, 217, 138, .25); transform: rotate(45deg); animation: pySpot 2.6s ease-out infinite; }
+.py-spot span { font-family: var(--caps); font-size: .55rem; letter-spacing: .14em; text-transform: uppercase; color: #F3D98A; text-shadow: 0 1px 6px #000, 0 0 10px #000; white-space: nowrap; opacity: .9; }
+.py-spot:hover span, .py-spot:focus-visible span, .py-spot.is-active span { opacity: 1; color: #fff3d0; }
+.py-spot.is-active i, .py-spot:hover i { background: #F3D98A; }
+@keyframes pySpot { 0% { box-shadow: 0 0 0 0 rgba(243, 217, 138, .55); } 100% { box-shadow: 0 0 0 14px rgba(243, 217, 138, 0); } }
+
+/* living atmosphere: drifting clouds (GPU transform) and dust canvas */
+.py-clouds { position: absolute; left: -12%; right: -12%; top: -6%; height: 62%; pointer-events: none; opacity: .2; mix-blend-mode: screen; will-change: transform;
+  -webkit-mask-image: linear-gradient(to bottom, #000 25%, transparent 92%); mask-image: linear-gradient(to bottom, #000 25%, transparent 92%); }
+body.day-mode .py-clouds { opacity: .26; }
+.py-clouds span { position: absolute; inset: 0; width: 200%; background: url("../assets/img/py-clouds.webp") repeat-x 0 0 / 50% 100%; animation: pyClouds 210s linear infinite; will-change: transform; }
+@keyframes pyClouds { to { transform: translate3d(-50%, 0, 0); } }
+.py-inside-gl { opacity: 0; transition: opacity .5s; background: #000; pointer-events: none; z-index: 2; }
+.py-inside-gl.is-on { opacity: 1; pointer-events: auto; }
+.py-inside-gl canvas { display: block; width: 100% !important; height: 100% !important; cursor: grab; touch-action: none; }
+.py-scrim { background: linear-gradient(90deg, rgba(2, 7, 16, .78) 0%, rgba(2, 7, 16, .42) 30%, rgba(2, 7, 16, 0) 56%), linear-gradient(to top, rgba(2, 7, 16, .7), transparent 28%); transition: opacity .8s; }
+body.day-mode .py-scrim { background: linear-gradient(90deg, rgba(246, 236, 214, .72) 0%, rgba(246, 236, 214, .34) 30%, rgba(246, 236, 214, 0) 54%), linear-gradient(to top, rgba(246, 236, 214, .6), transparent 26%); }
+.py-hero[data-mode="inside"] .py-scrim { opacity: 0; }
+.py-curtain { background: #000; opacity: 0; transition: opacity .45s ease; z-index: 6; }
+.py-curtain.is-on { opacity: 1; }
+.py-hero .k-vignette { z-index: 2; }
+
+/* text + controls share one flex column, so they never collide */
+.py-hero__inner { position: relative; z-index: 4; display: flex; flex-direction: column; justify-content: space-between; gap: clamp(1rem, 3vh, 2.4rem);
+  min-height: 100vh; min-height: 100svh; padding: calc(4.2rem + clamp(1.5rem, 5vh, 4rem)) clamp(1.25rem, 6vw, 6rem) clamp(1.1rem, 3.2vh, 2.4rem); pointer-events: none; }
+.py-hero__text { max-width: min(660px, 54vw); transition: opacity .8s, transform .8s; }
+.py-hero .k-display { font-size: clamp(2.2rem, min(6.3vw, 10vh), 6.6rem); line-height: .94; }
+.py-hero__text .k-lede { font-size: clamp(1rem, min(1.55vw, 2.5vh), 1.4rem); margin-top: clamp(.6rem, 2.2vh, 1.4rem); max-width: 44ch; text-shadow: 0 2px 14px rgba(0, 0, 0, .8); color: rgba(239, 230, 204, .9); }
+body.day-mode .py-hero__text .k-lede { color: #3a2610; text-shadow: 0 1px 12px rgba(255, 240, 210, .95); }
+body.day-mode .py-hero .k-display { text-shadow: 0 2px 24px rgba(255, 238, 200, .7); }
+.py-hero[data-mode="cutaway"] .py-hero__text, .py-hero[data-mode="inside"] .py-hero__text { opacity: 0; transform: translateY(-16px); pointer-events: none; }
+.py-ui { pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.6rem; max-width: calc(100% - 14rem); }
+.py-ui.is-inside .py-modes, .py-ui.is-inside .py-tools, .py-ui.is-inside .py-hint { display: none; }
+.py-modes, .py-tools { display: flex; gap: .55rem; flex-wrap: wrap; }
+.py-icon { width: 38px; height: 38px; border: 1px solid var(--line-strong) !important; color: var(--gold-hi) !important; font-size: 1.1rem !important; background: rgba(2, 8, 20, .45) !important; transition: background .3s, border-color .3s; }
+.py-icon:hover { background: rgba(201, 164, 76, .18) !important; border-color: var(--gold) !important; }
+body.day-mode .py-icon { background: rgba(255, 248, 232, .6) !important; }
+.py-hint { flex-basis: 100%; margin: 0; font-family: var(--caps); font-size: .55rem; letter-spacing: .22em; color: var(--ink-faint); text-transform: uppercase; }
+body:not(.day-mode) .py-hint { color: rgba(239, 230, 204, .55); }
+.py-cap { position: absolute; right: clamp(1rem, 4vw, 3rem); top: clamp(7.5rem, 15vh, 9rem); z-index: 4; max-width: 300px; margin: 0; text-align: right; font-family: var(--caps); font-size: .55rem; letter-spacing: .18em; line-height: 1.7; text-transform: uppercase; color: rgba(243, 217, 138, .85); text-shadow: 0 1px 8px #000; opacity: 0; transition: opacity .6s; pointer-events: none; }
+body.day-mode .py-cap { color: #5A3A10; text-shadow: 0 1px 8px rgba(255, 245, 225, .95); }
+.py-cap.is-on { opacity: 1; }
+
+.py-panel { position: absolute; right: clamp(1rem, 4vw, 3rem); top: 50%; transform: translateY(-50%); width: min(400px, calc(100% - 2rem)); z-index: 7; padding: 2rem 2rem 1.6rem;
+  background: linear-gradient(160deg, rgba(3, 9, 20, .92), rgba(6, 16, 30, .86)); border: 1px solid var(--line-strong); box-shadow: 0 30px 80px -20px #000; }
+body.day-mode .py-panel { background: linear-gradient(160deg, rgba(250, 243, 230, .96), rgba(240, 228, 204, .93)); }
+.py-panel.is-in { animation: pyPanel .6s cubic-bezier(.2, .7, .2, 1); }
+@keyframes pyPanel { from { opacity: 0; transform: translate(20px, -50%); } to { opacity: 1; transform: translateY(-50%); } }
+.py-panel__x { position: absolute; top: .6rem; right: .8rem; font-size: 1.6rem !important; color: var(--gold) !important; line-height: 1; padding: .2rem .4rem !important; }
+.py-panel__tags { display: flex; gap: .4rem; flex-wrap: wrap; margin: .2rem 0 1rem; }
+.py-panel .k-body { font-size: 1.02rem; }
+
+.py-inside { position: absolute; inset: auto 0 0 0; z-index: 5; padding: 0 clamp(1rem, 6vw, 6rem) 2rem; padding-right: max(13rem, 6vw); pointer-events: none; }
+.py-inside > * { pointer-events: auto; }
+.py-inside__info { max-width: 560px; margin-bottom: 1.4rem; padding: 1.6rem 1.8rem; background: linear-gradient(160deg, rgba(0, 0, 0, .78), rgba(10, 6, 2, .6)); border-left: 1px solid var(--gold); }
+.py-inside__info .k-body { font-size: 1rem; color: rgba(239, 230, 204, .82); }
+.py-inside__info .k-h3 { color: #F3D98A; }
+.py-inside__nav { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+.py-inside__nav ol { display: flex; gap: .3rem; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
+.py-inside__nav ol button { font-family: var(--caps) !important; font-size: .58rem !important; letter-spacing: .18em; text-transform: uppercase; color: rgba(239, 230, 204, .6) !important; padding: .7rem .8rem !important; border-bottom: 1px solid rgba(201, 164, 76, .25) !important; transition: color .3s, border-color .3s; }
+.py-inside__nav ol button[aria-current="step"], .py-inside__nav ol button:hover { color: #F3D98A !important; border-bottom-color: #F3D98A !important; }
+.py-hero[data-mode="inside"] .py-icon { background: rgba(0, 0, 0, .6) !important; color: #F3D98A !important; }
+.py-hero[data-mode="inside"] .k-btn { color: #F3D98A; background: rgba(0, 0, 0, .5); }
+
+.py-loading { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 1rem; z-index: 8; font-family: var(--caps); font-size: .62rem; letter-spacing: .4em; text-transform: uppercase; color: #E4C46A; pointer-events: none; }
+.py-loading[hidden] { display: none; }
+.py-loading span { width: 0; height: 0; border-left: 26px solid transparent; border-right: 26px solid transparent; border-bottom: 34px solid currentColor; opacity: .7; animation: pyLoad 1.6s ease-in-out infinite; }
+@keyframes pyLoad { 0%, 100% { opacity: .2; transform: translateY(4px); } 50% { opacity: .9; transform: none; } }
+
+/* short / small viewports: tighten rhythm, keep everything visible */
+@media (max-height: 760px) and (min-width: 901px) { .py-hint { display: none; } }
+@media (max-width: 900px) {
+  .py-hero__inner { padding-top: 7.6rem; padding-bottom: 4.8rem; }
+  .py-hero__text { max-width: 100%; }
+  .py-hero .k-display { font-size: clamp(2rem, min(11vw, 7.2vh), 3.6rem); }
+  .py-ui { max-width: 100%; gap: .5rem; }
+  .py-hint, .py-cap { display: none; }
+  .py-panel { top: auto; bottom: 1rem; transform: none; left: 1rem; right: 1rem; width: auto; max-height: 55vh; overflow: auto; }
+  .py-panel.is-in { animation: none; }
+  .py-inside { padding: 0 1rem 4.6rem; }
+  .py-inside__info { padding: 1rem 1.2rem; }
+  .py-inside__info .k-body { font-size: .92rem; }
+  .py-spot span { display: none; }
+  .py-scrim { background: linear-gradient(to bottom, rgba(2, 7, 16, .75), rgba(2, 7, 16, .1) 45%, rgba(2, 7, 16, .75)); }
+  body.day-mode .py-scrim { background: linear-gradient(to bottom, rgba(246, 236, 214, .78), rgba(246, 236, 214, .05) 45%, rgba(246, 236, 214, .7)); }
+}
+
+/* architecture */
+.py-arch { background: linear-gradient(to bottom, #050b16, #0a1626); }
+body.day-mode .py-arch { background: linear-gradient(to bottom, #eadcc0, #e3cfa8); }
+.py-arch__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 4rem; align-items: center; }
+.py-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem 2.4rem; margin: 2.4rem 0 0; }
+.py-stats > div { border-top: 1px solid var(--line); padding-top: 1rem; }
+.py-stats dt { font-family: var(--caps); font-size: .58rem; letter-spacing: .24em; color: var(--gold); text-transform: uppercase; }
+.py-stats dd { margin: .5rem 0 .3rem; color: var(--ink-dim); font-family: var(--caps); font-size: .8rem; letter-spacing: .1em; }
+.py-stats p { margin: 0; font-size: .95rem; color: var(--ink-faint); line-height: 1.5; }
+.py-elev { margin: 0; }
+.py-elev__svg { width: 100%; height: auto; }
+.py-elev__svg .e0 { stop-color: rgba(201, 164, 76, .28); } .py-elev__svg .e1 { stop-color: rgba(201, 164, 76, .06); }
+.py-elev__svg .e-pyr { stroke: #C9A44C; stroke-width: 1.2; }
+.py-elev__svg .e-cap { fill: none; stroke: #C9A44C; stroke-dasharray: 3 3; }
+.py-elev__svg .e-course { stroke: rgba(201, 164, 76, .14); stroke-width: 1; }
+.py-elev__svg .e-pass { fill: none; stroke: #F3D98A; stroke-width: 2; stroke-dasharray: 600; stroke-dashoffset: 600; transition: stroke-dashoffset 3s ease .4s; }
+.py-elev.is-in .e-pass { stroke-dashoffset: 0; }
+.py-elev__svg .e-dim { stroke: var(--ink-faint); stroke-width: 1; }
+.py-elev__svg .e-t { font-family: var(--caps); font-size: 12px; letter-spacing: .1em; fill: var(--ink-dim); } .py-elev__svg .e-t2 { fill: var(--ink-faint); font-size: 10px; }
+.py-elev__svg .e-ground { stroke: var(--line-strong); }
+.py-elev figcaption, .py-plan figcaption { font-size: .9rem; font-style: italic; color: var(--ink-faint); margin-top: .8rem; }
+body.day-mode .py-elev__svg .e-pyr { stroke: #8C6115; } body.day-mode .py-elev__svg .e-pass { stroke: #6E4B0F; }
+
+/* construction */
+.py-build { background: radial-gradient(70% 60% at 50% 40%, rgba(201, 164, 76, .06), transparent), #0a1626; }
+body.day-mode .py-build { background: radial-gradient(70% 60% at 50% 40%, rgba(255, 250, 235, .6), transparent), #e3cfa8; }
+.py-steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 2.6rem 0 0; border-top: 1px solid var(--line); }
+.py-step { text-align: left; padding: 1rem .6rem 1rem 0 !important; font-family: var(--caps) !important; font-size: .7rem !important; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-faint) !important; border-top: 2px solid transparent !important; margin-top: -1px; transition: color .3s, border-color .3s; }
+.py-step span { display: block; font-family: var(--display); font-size: 1.4rem; letter-spacing: 0; color: var(--gold); opacity: .5; margin-bottom: .3rem; transition: opacity .3s; }
+.py-step[aria-selected="true"], .py-step:hover { color: var(--ink) !important; border-top-color: var(--gold) !important; }
+.py-step[aria-selected="true"] span { opacity: 1; }
+.py-stage { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 3rem; align-items: center; margin-top: 2rem; }
+.py-stage__art svg { width: 100%; height: auto; display: block; }
+.py-stage__art.is-in { animation: pyArt .9s cubic-bezier(.2, .7, .2, 1); }
+@keyframes pyArt { from { opacity: 0; transform: scale(.98); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+.py-note { font-style: italic; color: var(--ink-faint); margin-top: 1rem; }
+.py-ramps { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1.2rem; }
+.py-ramps .k-btn { text-transform: uppercase; }
+/* stage art palette */
+.py-stage__art .a-sky { fill: #0b1a2c; } .py-stage__art .a-ground { fill: #1b2638; } .py-stage__art .a-rock { fill: #2c3546; stroke: #4c5870; }
+.py-stage__art .a-block { fill: #8a7656; stroke: #c9a44c; stroke-width: 1; } .py-stage__art .a-chan { stroke: #C9A44C; stroke-width: 2; stroke-dasharray: 4 4; }
+.py-stage__art .a-worker { stroke: #E4C46A; stroke-width: 3; fill: #E4C46A; stroke-linecap: round; } .py-stage__art .a-worker path { fill: none; }
+.py-stage__art .a-tool { stroke: #F3D98A; } .py-stage__art .a-cap { font-family: var(--caps); font-size: 13px; letter-spacing: .14em; fill: rgba(239, 230, 204, .6); }
+.py-stage__art .a-water { fill: #0f2a40; } .py-stage__art .a-ripple { stroke: rgba(190, 210, 240, .3); fill: none; stroke-width: 2; animation: pyRip 4s ease-in-out infinite; animation-delay: calc(var(--i) * -.8s); }
+@keyframes pyRip { 50% { transform: translateX(20px); opacity: .4; } }
+.py-stage__art .a-hull { fill: #3a2a18; stroke: #C9A44C; } .py-stage__art .a-mast { stroke: #C9A44C; stroke-width: 3; } .py-stage__art .a-sail { fill: rgba(239, 230, 204, .5); }
+.py-stage__art .a-boat { animation: pyBoat 10s ease-in-out infinite alternate; }
+@keyframes pyBoat { from { transform: translateX(-30px); } to { transform: translateX(60px); } }
+.py-stage__art .a-pyr2, .py-stage__art .a-core { fill: #6e5c42; stroke: #C9A44C; stroke-width: 1; }
+.py-stage__art .a-sledge { fill: #5a4026; stroke: #C9A44C; } .py-stage__art .a-rope { stroke: #C9A44C; stroke-width: 2; }
+.py-stage__art .a-drag { animation: pyDrag 6s linear infinite; }
+@keyframes pyDrag { from { transform: translateX(0); } to { transform: translateX(-60px); } }
+.py-stage__art .a-pour { stroke: #9DB8E0; stroke-width: 3; fill: none; stroke-dasharray: 4 3; animation: pyPour .6s linear infinite; }
+@keyframes pyPour { to { stroke-dashoffset: -14; } }
+.py-stage__art .a-wet { stroke: rgba(157, 184, 224, .6); stroke-width: 4; }
+.py-stage__art .a-ramp { fill: rgba(201, 164, 76, .25); } .py-stage__art .a-rampline { stroke: #F3D98A; stroke-width: 3; fill: none; stroke-dasharray: 900; stroke-dashoffset: 900; animation: pyRamp 2.4s ease forwards; }
+.py-stage__art .a-thick { stroke-width: 6; } .py-stage__art .a-dash { stroke-linecap: round; } .py-stage__art .a-int { stroke: #9DB8E0; stroke-dasharray: 8 6; animation: none; }
+@keyframes pyRamp { to { stroke-dashoffset: 0; } }
+.py-stage__art .a-house { fill: #6e5c42; stroke: #C9A44C; } .py-stage__art .a-cut { fill: #1b2638; }
+.py-stage__art .a-smoke { fill: rgba(239, 230, 204, .25); filter: blur(4px); animation: pySmoke 4s ease-out infinite; animation-delay: calc(var(--i) * -1.3s); }
+@keyframes pySmoke { from { transform: translateY(0) scale(1); opacity: .6; } to { transform: translateY(-120px) scale(3); opacity: 0; } }
+.py-stage__art .a-courseline { stroke: rgba(201, 164, 76, .3); } .py-stage__art .a-casing { fill: #e9dfc8; opacity: .85; }
+.py-stage__art .a-lever { animation: pyLever 2.4s ease-in-out infinite alternate; transform-origin: 560px 330px; }
+@keyframes pyLever { to { transform: rotate(-3deg); } }
+body.day-mode .py-stage__art .a-sky { fill: #f3e2c2; } body.day-mode .py-stage__art .a-ground { fill: #d8b583; } body.day-mode .py-stage__art .a-rock { fill: #c9a06c; stroke: #9a7244; }
+body.day-mode .py-stage__art .a-worker { stroke: #4a2c10; fill: #4a2c10; } body.day-mode .py-stage__art .a-cap { fill: rgba(42, 27, 13, .7); }
+body.day-mode .py-stage__art .a-water { fill: #6fa3b6; } body.day-mode .py-stage__art .a-core, body.day-mode .py-stage__art .a-pyr2, body.day-mode .py-stage__art .a-house { fill: #c9a06c; stroke: #8C6115; }
+body.day-mode .py-stage__art .a-rampline { stroke: #6E4B0F; } body.day-mode .py-stage__art .a-cut { fill: #8a6a44; }
+
+/* Giza plan */
+.py-giza { background: linear-gradient(to bottom, #0a1626, #061020); }
+body.day-mode .py-giza { background: linear-gradient(to bottom, #e3cfa8, #eadcc0); }
+.py-giza__grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr); gap: 4rem; align-items: center; }
+.py-giza__info { margin-top: 2rem; min-height: 8rem; padding: 1.4rem 1.6rem; border-left: 1px solid var(--gold); background: rgba(201, 164, 76, .05); }
+.py-giza__info p { color: var(--ink-dim); margin: 0; line-height: 1.6; }
+.py-plan { margin: 0; }
+.py-plan__svg { width: 100%; height: auto; }
+.py-plan__svg .g-bg { fill: #0e1a2b; } .py-plan__svg .g-nile { fill: #0b2235; }
+.py-plan__svg .g-f { cursor: pointer; outline: none; transition: opacity .3s; }
+.py-plan__svg .gp { fill: rgba(201, 164, 76, .22); stroke: #C9A44C; stroke-width: 1.4; transition: fill .3s; }
+.py-plan__svg .gs { fill: rgba(201, 164, 76, .15); } .py-plan__svg .gl { stroke: rgba(201, 164, 76, .4); }
+.py-plan__svg .gm { fill: rgba(239, 230, 204, .2); } .py-plan__svg .gb { fill: #9DB8E0; } .py-plan__svg .gc { stroke: #C9A44C; stroke-width: 3; stroke-dasharray: 6 4; fill: none; }
+.py-plan__svg .gt { fill: rgba(143, 195, 160, .12); stroke: #8FC3A0; } .py-plan__svg .gw { stroke: #8FC3A0; stroke-width: 4; }
+.py-plan__svg .gq { fill: rgba(0, 0, 0, .3); stroke: rgba(239, 230, 204, .3); stroke-dasharray: 3 3; }
+.py-plan__svg .g-f:hover .gp, .py-plan__svg .g-f:focus .gp, .py-plan__svg .g-f.is-on .gp { fill: rgba(243, 217, 138, .55); }
+.py-plan__svg .g-f.is-on { filter: drop-shadow(0 0 8px rgba(243, 217, 138, .6)); }
+.py-plan__svg .g-l, .py-plan__svg .g-n { font-family: var(--caps); font-size: 13px; letter-spacing: .14em; fill: rgba(239, 230, 204, .7); pointer-events: none; }
+body.day-mode .py-plan__svg .g-bg { fill: #ead3a8; } body.day-mode .py-plan__svg .g-nile { fill: #8fb9c4; }
+body.day-mode .py-plan__svg .gp { stroke: #8C6115; fill: rgba(140, 97, 21, .2); } body.day-mode .py-plan__svg .g-l, body.day-mode .py-plan__svg .g-n { fill: #3A240C; }
+body.day-mode .py-plan__svg .gm { fill: rgba(90, 60, 30, .3); }
+
+.py-open { background: #061020; }
+body.day-mode .py-open { background: #eadcc0; }
+.py-qs { list-style: none; margin: 2.4rem 0 2.6rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0; border-top: 1px solid var(--line); }
+.py-qs li { padding: 1.6rem 1.6rem 1.6rem 0; border-bottom: 1px solid var(--line); }
+.py-qs .k-h3 { margin-top: .9rem; font-size: 1.05rem; }
+.py-qs p { color: var(--ink-dim); margin: 0; line-height: 1.6; }
+
+@media (max-width: 900px) {
+  .py-arch__grid, .py-giza__grid, .py-stage { grid-template-columns: 1fr; gap: 2rem; }
+  .py-steps { grid-template-columns: repeat(3, 1fr); }
+  .py-stats { grid-template-columns: 1fr; }
+}

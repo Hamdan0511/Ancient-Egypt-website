@@ -1,0 +1,13 @@
+{
+  "name": "kemet-ancient-egypt",
+  "version": "2.0.0",
+  "private": true,
+  "description": "KEMET — an immersive, historically grounded cinematic journey through ancient Egypt.",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs . 5173",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/serve.mjs dist 4173"
+  },
+  "engines": { "node": ">=18" }
+}
